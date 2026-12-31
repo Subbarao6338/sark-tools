@@ -1,4 +1,3 @@
-```markdown
 ---
 name: sark-tools
 description: "Migrate, merge, optimize, and expand the sark-tools (toolbox) repository—which may contain multiple app source folders or repository links—into two unified app families in a single repository: Sark Tools (Rust core + Kotlin/Compose Android APK + Flutter Windows EXE + Flutter Linux Flatpak + Svelte/SvelteKit static Vercel Web) and Sark System Tools (identifier sark.tools.sys). Includes Phase A existing utility migration, Phase B Epic Toolbox and bookmarks manager/analysis, Phase C AI Studio (image, video, text, chat sites, face swap, Perchance, free providers), modular com.toolbox.* architecture, long-press actions, Favorites/Tools/Settings tabs, one-time ADB activation, English/Telugu localization, arm64-only Android, multi-arch desktop support, latest dependency bumps, and strict features.md parity."
