@@ -1,7 +1,9 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
   "buildCommand": "bash scripts/vercel-build.sh",
   "outputDirectory": "build",
-  "framework": "sveltekit-1",
   "headers": [
     {
       "source": "/(.*)",
@@ -10,5 +12,8 @@
         { "key": "Referrer-Policy", "value": "no-referrer" }
       ]
     }
+  ],
+  "rewrites": [
+    { "source": "/((?!styles\\.css|app\\.js|favicon\\.ico).*)", "destination": "/index.html" }
   ]
 }

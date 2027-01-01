@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sark Tools &amp; System Tools — Web</title>
+  <meta name="description" content="Unified web package for Sark Tools and Sark System Tools: calculators, converters, developer utilities, and browser-based system diagnostics." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">S</div>
+      <div>
+        <h1 id="app-title">Sark Tools Suite</h1>
+        <p id="app-subtitle">Tools &amp; System Tools • Unified Web Package</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="theme-toggle" class="icon-btn" title="Toggle Light/Dark theme">◐</button>
+      <button id="lang-toggle" class="pill-btn" title="Switch language">EN / తె</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <input id="search-input" type="search" placeholder="Search tools &amp; system diagnostics…" aria-label="Search tools" />
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="all" role="tab">All</button>
+        <button class="tab" data-tab="tools" role="tab">Tools</button>
+        <button class="tab" data-tab="sys" role="tab">System Tools</button>
+        <button class="tab" data-tab="favorites" role="tab">Favorites</button>
+      </div>
+    </div>
+
+    <section id="tool-grid" class="grid" aria-live="polite"></section>
+
+    <section id="active-panel" class="panel hidden" aria-live="polite">
+      <div class="panel-header">
+        <button id="back-btn" class="pill-btn">← Back</button>
+        <div class="panel-title-wrap">
+          <h2 id="panel-title"></h2>
+          <span id="panel-badge" class="badge"></span>
+        </div>
+        <button id="fav-btn" class="icon-btn" title="Toggle favorite">☆</button>
+      </div>
+      <div id="panel-body" class="panel-body"></div>
+    </section>
+
+    <section class="downloads">
+      <h3>Native Releases</h3>
+      <p>Install the full native suites for Android (2 APKs), Linux, and Windows from GitHub Releases:</p>
+      <div class="dl-links">
+        <a href="https://github.com/Subbarao6338/sark-tools/releases/latest" target="_blank" rel="noopener noreferrer" class="dl-btn primary">Latest GitHub Release</a>
+        <a href="https://github.com/Subbarao6338/sark-tools" target="_blank" rel="noopener noreferrer" class="dl-btn">Source Repository</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="footer-text">Sark Tools + Sark System Tools • Runs locally in your browser • Deployed on Vercel</span>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
