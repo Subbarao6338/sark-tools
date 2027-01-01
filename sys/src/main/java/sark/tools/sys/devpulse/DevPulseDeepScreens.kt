@@ -395,7 +395,7 @@ fun DevPulsePermissionsScreen() {
             } else true,
             "Usage Access" to hasUsageStatsAccess(context),
             "Overlay (Draw Over Apps)" to Settings.canDrawOverlays(context),
-            "Internet (Policy)" to (ContextCompat.checkSelfPermission(context, Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED)
+            "Internet" to (ContextCompat.checkSelfPermission(context, Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED)
         )
     }
 
@@ -408,12 +408,7 @@ fun DevPulsePermissionsScreen() {
     ) {
         DevSectionCard(title = "Sark System Tools Permissions") {
             items.forEach { (name, granted) ->
-                val label = if (name == "Internet (Policy)") {
-                    if (granted) "GRANTED (Unexpected)" else "OFFLINE (Enforced)"
-                } else {
-                    if (granted) "Granted" else "Not Granted"
-                }
-                DevMetricRow(name, label)
+                DevMetricRow(name, if (granted) "Granted" else "Not Granted")
             }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(

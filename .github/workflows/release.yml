@@ -12,7 +12,28 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  versioning:
+    runs-on: ubuntu-latest
+    outputs:
+      VERSION_CODE: ${{ steps.v.outputs.VERSION_CODE }}
+      VERSION_NAME: ${{ steps.v.outputs.VERSION_NAME }}
+      TAG_NAME: ${{ steps.v.outputs.TAG_NAME }}
+    steps:
+      - name: Compute Dynamic Versioning
+        id: v
+        run: |
+          VERSION_CODE=${GITHUB_RUN_NUMBER}
+          MAJOR=0
+          MINOR=$(( VERSION_CODE / 10 ))
+          PATCH=$(( VERSION_CODE % 10 ))
+          VERSION_NAME="${MAJOR}.${MINOR}.${PATCH}"
+          TAG_NAME="v${VERSION_NAME}"
+          echo "VERSION_CODE=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "TAG_NAME=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+
+  build-android:
+    needs: versioning
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -31,19 +52,6 @@ jobs:
         with:
           gradle-version: '9.4.1'
 
-      - name: Compute Dynamic Versioning & Build Variables
-        id: versioning
-        run: |
-          VERSION_CODE=${GITHUB_RUN_NUMBER}
-          MAJOR=0
-          MINOR=$(( VERSION_CODE / 10 ))
-          PATCH=$(( VERSION_CODE % 10 ))
-          VERSION_NAME="${MAJOR}.${MINOR}.${PATCH}"
-          TAG_NAME="v${VERSION_NAME}"
-          echo "VERSION_CODE=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
-          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
-          echo "TAG_NAME=${TAG_NAME}" >> "$GITHUB_OUTPUT"
-
       - name: Build arm64-v8a Release APKs (Main + System Tools)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'sarktools' }}
@@ -52,22 +60,138 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew :app:assembleRelease :sys:assembleRelease -x lint -x check --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m" -Dkotlin.daemon.jvm.options="-Xmx4096m"
-          mkdir -p release-apk
-          cp app/build/outputs/apk/release/sark-tools-*.apk release-apk/sark-tools-${{ steps.versioning.outputs.VERSION_NAME }}.apk
-          cp sys/build/outputs/apk/release/sark-system-tools-*.apk release-apk/sark-system-tools-${{ steps.versioning.outputs.VERSION_NAME }}.apk
+          mkdir -p release-assets
+          cp app/build/outputs/apk/release/sark-tools-*.apk release-assets/sark-tools-${{ needs.versioning.outputs.VERSION_NAME }}.apk
+          cp sys/build/outputs/apk/release/sark-system-tools-*.apk release-assets/sark-system-tools-${{ needs.versioning.outputs.VERSION_NAME }}.apk
+
+      - name: Upload Android Release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: release-assets/*.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  build-linux:
+    needs: versioning
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Install Linux Desktop Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build Linux Desktop Packages (Main + System Tools)
+        run: |
+          mkdir -p release-assets
+          VERSION="${{ needs.versioning.outputs.VERSION_NAME }}"
+
+          # Main Sark Tools desktop
+          cd desktop
+          if [ ! -d linux ]; then flutter create --platforms=linux .; fi
+          flutter pub get
+          flutter build linux --release
+          tar -czf "../release-assets/sark-tools-linux-${VERSION}.tar.gz" -C build/linux/x64/release/bundle .
+          cd ..
+
+          # Sark System Tools desktop
+          cd desktop-sys
+          if [ ! -d linux ]; then flutter create --platforms=linux .; fi
+          flutter pub get
+          flutter build linux --release
+          tar -czf "../release-assets/sark-system-tools-linux-${VERSION}.tar.gz" -C build/linux/x64/release/bundle .
+          cd ..
+
+      - name: Upload Linux Release Packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: release-assets/*.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+  build-windows:
+    needs: versioning
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build Windows Desktop Packages (Main + System Tools)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          $VERSION = "${{ needs.versioning.outputs.VERSION_NAME }}"
+
+          # Main Sark Tools desktop
+          Push-Location desktop
+          if (-not (Test-Path windows)) { flutter create --platforms=windows . }
+          flutter pub get
+          flutter build windows --release
+          Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "..\release-assets\sark-tools-windows-$VERSION.zip" -Force
+          Pop-Location
+
+          # Sark System Tools desktop
+          Push-Location desktop-sys
+          if (-not (Test-Path windows)) { flutter create --platforms=windows . }
+          flutter pub get
+          flutter build windows --release
+          Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "..\release-assets\sark-system-tools-windows-$VERSION.zip" -Force
+          Pop-Location
+
+      - name: Upload Windows Release Packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: release-assets/*.zip
+          retention-days: 1
+          if-no-files-found: error
+
+  create-release:
+    needs: [versioning, build-android, build-linux, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/stable'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Download All Platform Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
 
       - name: Generate Dynamic Release Notes
         id: release_notes
         run: |
           PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
-          echo "TITLE=Sark Tools v${{ steps.versioning.outputs.VERSION_NAME }} (Build ${{ steps.versioning.outputs.VERSION_CODE }})" >> "$GITHUB_OUTPUT"
+          VERSION="${{ needs.versioning.outputs.VERSION_NAME }}"
+          echo "TITLE=Sark Tools v${VERSION} (Build ${{ needs.versioning.outputs.VERSION_CODE }})" >> "$GITHUB_OUTPUT"
 
           NOTES_FILE="release_notes.md"
-          echo "### Sark Tools Release v${{ steps.versioning.outputs.VERSION_NAME }}" > "$NOTES_FILE"
+          echo "### Sark Tools Release v${VERSION}" > "$NOTES_FILE"
           echo "" >> "$NOTES_FILE"
-          echo "**APKs Included:**" >> "$NOTES_FILE"
-          echo "* \`sark-tools-${{ steps.versioning.outputs.VERSION_NAME }}.apk\` — Main toolbox (remaining tools)" >> "$NOTES_FILE"
-          echo "* \`sark-system-tools-${{ steps.versioning.outputs.VERSION_NAME }}.apk\` — System tools (DevPulse, App Inspectors, Status & Telemetry, Quick Utilities)" >> "$NOTES_FILE"
+          echo "**Packages Included:**" >> "$NOTES_FILE"
+          echo "* **Android (arm64-v8a):** \`sark-tools-${VERSION}.apk\`, \`sark-system-tools-${VERSION}.apk\`" >> "$NOTES_FILE"
+          echo "* **Linux (x64):** \`sark-tools-linux-${VERSION}.tar.gz\`, \`sark-system-tools-linux-${VERSION}.tar.gz\`" >> "$NOTES_FILE"
+          echo "* **Windows (x64):** \`sark-tools-windows-${VERSION}.zip\`, \`sark-system-tools-windows-${VERSION}.zip\`" >> "$NOTES_FILE"
           echo "" >> "$NOTES_FILE"
           echo "**Commit Summary:**" >> "$NOTES_FILE"
           if [ -n "$PREV_TAG" ]; then
@@ -77,21 +201,12 @@ jobs:
           fi
           echo "" >> "$NOTES_FILE"
 
-      - name: Upload arm64-v8a Release APKs Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: sark-tools-arm64-v8a-release
-          path: release-apk/*.apk
-          retention-days: 1
-          if-no-files-found: error
-
       - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/stable'
         uses: softprops/action-gh-release@v2
         with:
           name: ${{ steps.release_notes.outputs.TITLE }}
           body_path: release_notes.md
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.versioning.outputs.TAG_NAME }}
-          files: release-apk/*.apk
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || needs.versioning.outputs.TAG_NAME }}
+          files: release-assets/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

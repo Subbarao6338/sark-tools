@@ -541,7 +541,7 @@ private fun SettingsTab() {
         Card(shape = RoundedCornerShape(14.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Privacy & Security Policy", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("• Zero INTERNET permission (strictly offline)", style = MaterialTheme.typography.bodyMedium)
+                Text("• INTERNET permission enabled", style = MaterialTheme.typography.bodyMedium)
                 Text("• No Accessibility Service, Shizuku, or root required", style = MaterialTheme.typography.bodyMedium)
                 Text("• Separate APK from Sark Tools (sark.tools.sys)", style = MaterialTheme.typography.bodyMedium)
                 Text("• ${ALL_SYS_TOOLS.size} integrated system & diagnostic tools", style = MaterialTheme.typography.bodyMedium)
