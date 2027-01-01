@@ -585,8 +585,6 @@ private fun SettingsTab(
     onPaletteChange: (sark.tools.sys.ui.SysPalette) -> Unit,
 ) {
     val context = LocalContext.current
-    val grantCmd = "adb shell pm grant sark.tools.sys android.permission.DUMP"
-    val revokeCmd = "adb shell pm revoke sark.tools.sys android.permission.DUMP"
 
     Column(
         modifier = Modifier
@@ -635,6 +633,34 @@ private fun SettingsTab(
                 }
             }
         }
+        val adbPerms = listOf(
+            "DUMP" to "android.permission.DUMP",
+            "BATTERY_STATS" to "android.permission.BATTERY_STATS",
+            "WRITE_SECURE_SETTINGS" to "android.permission.WRITE_SECURE_SETTINGS",
+            "READ_LOGS" to "android.permission.READ_LOGS",
+        )
+        val pkg = context.packageName
+        val grantAllCmd = buildString {
+            adbPerms.forEach { (_, perm) -> appendLine("adb shell pm grant $pkg $perm") }
+            append("adb shell appops set $pkg GET_USAGE_STATS allow")
+        }
+        val revokeAllCmd = buildString {
+            adbPerms.forEach { (_, perm) -> appendLine("adb shell pm revoke $pkg $perm") }
+            append("adb shell appops set $pkg GET_USAGE_STATS default")
+        }
+        val usageGranted = remember {
+            runCatching {
+                val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+                @Suppress("DEPRECATION")
+                val mode = appOps.unsafeCheckOpNoThrow(
+                    android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    android.os.Process.myUid(),
+                    pkg
+                )
+                mode == android.app.AppOpsManager.MODE_ALLOWED
+            }.getOrDefault(false)
+        }
+
         Card(
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -650,26 +676,57 @@ private fun SettingsTab(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                Text("Grant DUMP permission:", style = MaterialTheme.typography.labelLarge)
-                Text(grantCmd, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = { copyToClipboard(context, "ADB Grant", grantCmd) }) {
-                    Icon(Icons.Filled.ContentCopy, contentDescription = null)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Copy Grant Command")
+                adbPerms.forEach { (label, perm) ->
+                    val granted = context.checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(label, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            text = if (granted) "Granted" else "Not granted",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (granted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-                Text("Revoke DUMP permission:", style = MaterialTheme.typography.labelLarge)
-                Text(revokeCmd, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = { copyToClipboard(context, "ADB Revoke", revokeCmd) }) {
-                    Icon(Icons.Filled.ContentCopy, contentDescription = null)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Copy Revoke Command")
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("PACKAGE_USAGE_STATS", fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = if (usageGranted) "Granted" else "Not granted",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (usageGranted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Text("Grant all ADB permissions:", style = MaterialTheme.typography.labelLarge)
+                Text(grantAllCmd, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { copyToClipboard(context, "ADB Grant All", grantAllCmd) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Filled.ContentCopy, contentDescription = null)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Copy Grant")
+                    }
+                    OutlinedButton(
+                        onClick = { copyToClipboard(context, "ADB Revoke All", revokeAllCmd) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Filled.ContentCopy, contentDescription = null)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Copy Revoke")
+                    }
                 }
             }
         }
-        Card(shape = RoundedCornerShape(14.dp)) {
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Privacy & Security Policy", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("• INTERNET permission enabled", style = MaterialTheme.typography.bodyMedium)
+                Text("• Uses one-time ADB permissions instead of Accessibility Service or Shizuku", style = MaterialTheme.typography.bodyMedium)
                 Text("• No Accessibility Service, Shizuku, or root required", style = MaterialTheme.typography.bodyMedium)
                 Text("• Separate APK from Sark Tools (sark.tools.sys)", style = MaterialTheme.typography.bodyMedium)
                 Text("• ${ALL_SYS_TOOLS.size} integrated system & diagnostic tools", style = MaterialTheme.typography.bodyMedium)
