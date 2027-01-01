@@ -184,23 +184,6 @@ object EpicDevToolsLogic {
 
 @Composable
 fun EpicDevToolsScreen(toolId: String = "sql") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "sql" to "SQL Formatter",
-        "sql-builder" to "SQL Builder",
-        "xml-fmt" to "XML Formatter",
-        "json-ts" to "JSON to TS",
-        "kusto" to "KQL Formatter",
-        "jwt" to "JWT Debugger",
-        "diff" to "Diff Viewer",
-        "cron" to "Cron Parser",
-        "minifier" to "Code Minifier",
-        "md-table" to "Markdown Table",
-        "url" to "URL Tool",
-        "api-tester" to "REST API Tester",
-        "inspiration" to "Code Inspiration"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -208,32 +191,7 @@ fun EpicDevToolsScreen(toolId: String = "sql") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.take(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(4).take(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(8).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "sql" -> SqlFormatterUi()
             "sql-builder" -> SqlBuilderUi()
             "xml-fmt" -> XmlFormatterUi()

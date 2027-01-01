@@ -62,18 +62,6 @@ object EpicWebLogic {
 
 @Composable
 fun EpicWebToolsScreen(toolId: String = "extension-sources") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "extension-sources" to "Extension Sources",
-        "archive" to "Web Archive",
-        "url2pdf" to "URL to PDF",
-        "userscripts" to "User Scripts",
-        "bookmarklets" to "Bookmarklets",
-        "url2markdown" to "URL to Markdown",
-        "social" to "Social Audit",
-        "social-downloader" to "Social Downloader"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -81,24 +69,7 @@ fun EpicWebToolsScreen(toolId: String = "extension-sources") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.take(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "extension-sources" -> ExtensionSourcesUi()
             "archive" -> WebArchiveUi()
             "url2pdf" -> UrlToPdfUi()

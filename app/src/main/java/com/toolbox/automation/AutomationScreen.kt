@@ -49,19 +49,6 @@ object AutomationLogic {
 
 @Composable
 fun AutomationScreen(toolId: String = "agent-ingest") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "agent-ingest" to "Code Ingestion",
-        "agent-generate" to "Test Generation",
-        "agent-results" to "View Results",
-        "agent-setup" to "API Setup",
-        "notion-ingest" to "Notion Ingest",
-        "notion-folder" to "Folder Sync",
-        "notion-scraper" to "Web Scraper",
-        "notion-history" to "Sync History",
-        "notion-setup" to "Integration Setup"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -69,32 +56,7 @@ fun AutomationScreen(toolId: String = "agent-ingest") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.take(3).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(3).take(3).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(6).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "agent-ingest" -> CodeIngestUi()
             "agent-generate" -> TestGenerateUi()
             "agent-results", "notion-history" -> HistoryResultsUi()

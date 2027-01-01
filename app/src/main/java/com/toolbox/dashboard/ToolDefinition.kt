@@ -1917,72 +1917,8 @@ val allTools = listOf(
         searchKeywords = listOf("bluetooth", "bluetooth scanner"),
     ),
     // =========================================
-    // Device (10 tools)
+    // Device (1 tool — others moved to :sys)
     // =========================================
-    ToolDefinition(
-        id = "bluetooth_finder",
-        name = "Bluetooth Finder",
-        icon = Icons.Default.Bluetooth,
-        category = ToolCategory.Device,
-        description = "Find lost Bluetooth devices like earbuds, trackers, and speakers by signal strength. Pick a nearby device and walk around — a playful radar gets warmer, faster, and buzzes as you close in.",
-        searchKeywords = listOf("bluetooth", "ble", "finder", "find", "lost", "earbuds", "headphones", "tracker", "signal", "rssi", "proximity"),
-    ),
-    ToolDefinition(
-        id = "device_info",
-        name = "Device Info",
-        icon = Icons.Default.PermDeviceInformation,
-        category = ToolCategory.Device,
-        description = "View detailed device information: model, Android version, display specs, storage, RAM, CPU, battery health, and sensor list. All hardware details in one place.",
-        searchKeywords = listOf("device", "info", "phone", "specs", "hardware", "android", "battery", "cpu", "ram", "storage"),
-    ),
-    ToolDefinition(
-        id = "nfc_toolkit",
-        name = "NFC Toolkit",
-        icon = Icons.Default.Nfc,
-        category = ToolCategory.Device,
-        description = "Read, write, format, and erase NFC tags. View tag details including type, UID, memory size, and hex dump of raw data. Supports NDEF text, URL, and contact records.",
-        searchKeywords = listOf("nfc", "tag", "ndef", "read", "write", "rfid", "mifare", "contactless"),
-    ),
-    ToolDefinition(
-        id = "screen_grid",
-        name = "Screen Test Grid",
-        icon = Icons.Default.GridOn,
-        category = ToolCategory.Device,
-        description = "Full-screen color and grid pattern at maximum brightness. Inspect screen protectors for dust and scratches, or test for stuck pixels.",
-        searchKeywords = listOf("screen", "test", "grid", "dead", "pixel", "protector", "dust", "scratch", "display"),
-    ),
-    ToolDefinition(
-        id = "vibration_patterns",
-        name = "Vibration Patterns",
-        icon = Icons.Default.RingVolume,
-        category = ToolCategory.Device,
-        description = "Play predefined vibration patterns: tap, double-tap, heartbeat, pulse, wave, and SOS. Useful for testing the haptic motor or designing custom alerts.",
-        searchKeywords = listOf("vibration", "vibrate", "haptic", "pattern", "buzz", "pulse", "sos", "heartbeat"),
-    ),
-    ToolDefinition(
-        id = "dead_pixel_tester",
-        name = "Dead Pixel",
-        icon = Icons.Default.Tv,
-        category = ToolCategory.Device,
-        description = "Cycle through fullscreen primary and secondary colors to inspect screen for dead, stuck, or broken pixels.",
-        searchKeywords = listOf("pixel", "dead pixel", "screen", "display", "stuck pixel", "monitor", "lcd", "oled"),
-    ),
-    ToolDefinition(
-        id = "touch_tester",
-        name = "Touch Tester",
-        icon = Icons.Default.Fingerprint,
-        category = ToolCategory.Device,
-        description = "Test multi-touch screen capabilities, touch coordinates, pressure, and gesture tracking with live pointer feedback.",
-        searchKeywords = listOf("touch", "multitouch", "pointer", "screen", "finger", "gesture", "hardware"),
-    ),
-    ToolDefinition(
-        id = "screen_dimmer",
-        name = "Screen Dimmer",
-        icon = Icons.Default.BrightnessMedium,
-        category = ToolCategory.Device,
-        description = "Lower screen brightness below system minimum and apply amber blue-light warmth filters for comfortable night reading.",
-        searchKeywords = listOf("dimmer", "screen", "night", "dark", "blue light", "warmth", "reading", "filter"),
-    ),
     ToolDefinition(
         id = "call_logs_analytics",
         name = "Call Analytics",
@@ -1990,22 +1926,6 @@ val allTools = listOf(
         category = ToolCategory.Device,
         description = "Analyze incoming, outgoing, and missed call statistics, total conversation duration, and top frequent contacts.",
         searchKeywords = listOf("call", "calls", "log", "analytics", "stats", "duration", "contacts", "phone"),
-    ),
-    ToolDefinition(
-        id = "battery_info",
-        name = "Battery Health",
-        icon = Icons.Default.BatteryChargingFull,
-        category = ToolCategory.Device,
-        description = "Monitor battery temperature, voltage, charging health status, technology, and health recommendations.",
-        searchKeywords = listOf("battery", "power", "charge", "health", "voltage", "temperature", "mah"),
-    ),
-    ToolDefinition(
-        id = "system_uptime",
-        name = "System Uptime",
-        icon = Icons.Default.PhoneAndroid,
-        category = ToolCategory.Device,
-        description = "Inspect system kernel boot time, deep sleep cycles, and active CPU awake metrics.",
-        searchKeywords = listOf("uptime", "boot", "sleep", "awake", "system", "kernel"),
     ),
 // =========================================
     // Education (7 tools)

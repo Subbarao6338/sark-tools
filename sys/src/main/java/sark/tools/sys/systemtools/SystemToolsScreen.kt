@@ -26,13 +26,6 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun SystemToolsScreen(toolId: String = "status") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "status" to "System Status",
-        "telemetry" to "Live Telemetry",
-        "lineage" to "Data Lineage"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -40,16 +33,7 @@ fun SystemToolsScreen(toolId: String = "status") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "status" -> SystemStatusUi()
             "telemetry" -> LiveTelemetryUi()
             "lineage" -> DataLineageUi()

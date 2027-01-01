@@ -58,13 +58,6 @@ object EpicAiLogic {
 
 @Composable
 fun EpicAiScreen(toolId: String = "local") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "image-gen" to "AI Image Gen",
-        "chat" to "AI Chat Assistant",
-        "local" to "Local AI Utilities"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -72,16 +65,7 @@ fun EpicAiScreen(toolId: String = "local") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "image-gen" -> AiImagePromptUi()
             "chat" -> AiChatUi()
             "local" -> LocalAiUi()

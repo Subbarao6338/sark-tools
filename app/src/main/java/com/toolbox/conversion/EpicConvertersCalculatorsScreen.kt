@@ -163,19 +163,6 @@ object EpicConvertersLogic {
 
 @Composable
 fun EpicConvertersCalculatorsScreen(toolId: String = "subnet") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "subnet" to "Subnet Calculator",
-        "word-rank" to "Word Rank",
-        "datediff" to "Date Difference",
-        "json-csv" to "JSON ↔ CSV",
-        "base64" to "Base64 Tool",
-        "timezone" to "Timezone Converter",
-        "yaml" to "YAML / JSON",
-        "xml-json" to "XML / JSON",
-        "batch" to "Batch Converter"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -183,32 +170,7 @@ fun EpicConvertersCalculatorsScreen(toolId: String = "subnet") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.take(3).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(3).take(3).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(6).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "subnet" -> SubnetCalcUi()
             "word-rank" -> WordRankUi()
             "datediff" -> DateDiffUi()

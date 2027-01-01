@@ -99,6 +99,11 @@ fun ToolboxTheme(
                 tertiary = DarkForestTertiary,
                 background = DarkForestBackground,
                 surface = DarkForestSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF050F09),
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF0C1F14),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFF12281B),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF183323),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF203F2C),
             )
         } else {
             LightColorScheme.copy(
@@ -110,6 +115,11 @@ fun ToolboxTheme(
                 tertiary = ForestTertiary,
                 background = ForestBackground,
                 surface = ForestSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color.White,
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFEBF6EE),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFFE0F0E4),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFD4E9DA),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFFC8E2CF),
             )
         }
         NatureTheme.Ocean -> if (isDark) {
@@ -122,6 +132,11 @@ fun ToolboxTheme(
                 tertiary = DarkOceanTertiary,
                 background = DarkOceanBackground,
                 surface = DarkOceanSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF050D15),
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF0C1B2A),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFF112336),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF172D44),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF1F3853),
             )
         } else {
             LightColorScheme.copy(
@@ -133,6 +148,11 @@ fun ToolboxTheme(
                 tertiary = OceanTertiary,
                 background = OceanBackground,
                 surface = OceanSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color.White,
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFEBF3FA),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFFE2EDF7),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFD8E6F3),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFFCEE0EF),
             )
         }
         NatureTheme.Sunset -> if (isDark) {
@@ -145,6 +165,11 @@ fun ToolboxTheme(
                 tertiary = DarkSunsetTertiary,
                 background = DarkSunsetBackground,
                 surface = DarkSunsetSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF120904),
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF23130B),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFF2B180E),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF352014),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF40281A),
             )
         } else {
             LightColorScheme.copy(
@@ -156,6 +181,11 @@ fun ToolboxTheme(
                 tertiary = SunsetTertiary,
                 background = SunsetBackground,
                 surface = SunsetSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color.White,
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFFFF1E7),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFFFCE8DA),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFF6DFCE),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFFEED5C2),
             )
         }
         NatureTheme.CherryBlossom -> if (isDark) {
@@ -168,6 +198,11 @@ fun ToolboxTheme(
                 tertiary = DarkBlossomTertiary,
                 background = DarkBlossomBackground,
                 surface = DarkBlossomSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF14060D),
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF250E1B),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFF2E1322),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF38192A),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF431F33),
             )
         } else {
             LightColorScheme.copy(
@@ -179,6 +214,11 @@ fun ToolboxTheme(
                 tertiary = BlossomTertiary,
                 background = BlossomBackground,
                 surface = BlossomSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color.White,
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFFFEDF6),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFFFCE3F0),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFF6D9E8),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFFEFCFE0),
             )
         }
         NatureTheme.Lavender -> if (isDark) {
@@ -191,6 +231,11 @@ fun ToolboxTheme(
                 tertiary = DarkLavenderTertiary,
                 background = DarkLavenderBackground,
                 surface = DarkLavenderSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF0C0717),
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF18102A),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFF201536),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF281B43),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF312251),
             )
         } else {
             LightColorScheme.copy(
@@ -202,6 +247,11 @@ fun ToolboxTheme(
                 tertiary = LavenderTertiary,
                 background = LavenderBackground,
                 surface = LavenderSurface,
+                surfaceContainerLowest = androidx.compose.ui.graphics.Color.White,
+                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFF2EDFF),
+                surfaceContainer = androidx.compose.ui.graphics.Color(0xFFECE5FC),
+                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFE4DAF8),
+                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFFDBCEF4),
             )
         }
     }

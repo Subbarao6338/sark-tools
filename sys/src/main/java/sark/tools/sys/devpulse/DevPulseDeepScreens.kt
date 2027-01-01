@@ -495,23 +495,14 @@ fun DevPulseExportScreen() {
 }
 
 /** Deep interactive hardware test suite (Dead Pixel, Multi-Touch, Torch, Audio Tone, Vibrate, Sensors, Auto-Pass). */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DevPulseInteractiveTestsScreen() {
+fun DevPulseInteractiveTestsScreen(initialTab: String = "auto") {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var activeTab by remember { mutableStateOf("auto") }
+    val activeTab = initialTab
     var showDeadPixel by remember { mutableStateOf(false) }
     var torchOn by remember { mutableStateOf(false) }
     val autoResults = remember { mutableStateListOf<Pair<String, String>>() }
-
-    val tests = listOf(
-        "auto" to "Auto Check",
-        "touch" to "Multi-Touch",
-        "display" to "Dead Pixel",
-        "audio" to "Speaker Tone",
-        "sensors" to "Live Sensors"
-    )
 
     if (showDeadPixel) {
         val colors = listOf(Color.Red, Color.Green, Color.Blue, Color.White, Color.Black, Color(0xFF808080))
@@ -545,15 +536,6 @@ fun DevPulseInteractiveTestsScreen() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            tests.forEach { (id, label) ->
-                FilterChip(selected = activeTab == id, onClick = { activeTab = id }, label = { Text(label) })
-            }
-        }
-
         when (activeTab) {
             "auto" -> {
                 DevSectionCard(title = "One-Tap Automatic Hardware Diagnostics") {

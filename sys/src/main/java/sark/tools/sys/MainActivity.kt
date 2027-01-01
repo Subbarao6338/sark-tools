@@ -148,8 +148,11 @@ private val ALL_SYS_TOOLS = listOf(
     SysToolItem("devpulse_data_usage", "Data Usage Monitor", "Boot RX/TX counters for mobile & Wi-Fi", "Network & Connectivity", Icons.Filled.DataUsage),
 
     // Hardware Tests & Security
-    SysToolItem("devpulse_interactive_tests", "Interactive Hardware Tests", "Auto check, Dead Pixel, Multi-Touch, Tone, Torch & Sensors", "Tests & Security", Icons.Filled.Build),
-    SysToolItem("devpulse_tests", "Quick Actuator Tests", "Fast vibration & beep checks", "Tests & Security", Icons.Filled.Build),
+    SysToolItem("devpulse_auto_tests", "Auto Hardware Check", "One-tap diagnostic pass, vibration pulse & torch check", "Tests & Security", Icons.Filled.Build),
+    SysToolItem("devpulse_dead_pixel", "Dead Pixel Test", "Full-screen color uniformity & pixel defect cycler", "Tests & Security", Icons.Filled.PhoneAndroid),
+    SysToolItem("devpulse_multitouch", "Multi-Touch Test", "Interactive digitizer & simultaneous touch tracker", "Tests & Security", Icons.Filled.Tune),
+    SysToolItem("devpulse_speaker_test", "Speaker Tone Test", "Sine-wave generator (440 / 1000 / 2500 Hz)", "Tests & Security", Icons.Filled.MonitorHeart),
+    SysToolItem("devpulse_sensor_check", "Live Sensor Check", "Real-time accelerometer & gyroscope stream check", "Tests & Security", Icons.Filled.Sensors),
     SysToolItem("devpulse_permissions", "Permissions Auditor", "Audit runtime, special & zero-internet policy status", "Tests & Security", Icons.Filled.Security),
     SysToolItem("devpulse_root", "Root Checker", "SU binary & build tags inspection", "Tests & Security", Icons.Filled.Security),
     SysToolItem("devpulse_integrity", "Play Integrity", "Local device integrity checks", "Tests & Security", Icons.Filled.VerifiedUser),
@@ -157,13 +160,20 @@ private val ALL_SYS_TOOLS = listOf(
     // Quick Tiles & Widgets
     SysToolItem("quick_tiles_manager", "Quick Settings Tiles", "Add Flashlight, Battery, CPU, RAM & Wi-Fi tiles", "Quick Tiles & Widgets", Icons.Filled.DashboardCustomize),
     SysToolItem("widgets_manager", "Home Screen Widgets", "Pin Battery, Dashboard, Storage & Launch widgets", "Quick Tiles & Widgets", Icons.Filled.Widgets),
-    SysToolItem("toolkit_quick_tiles", "Toolkit Tiles", "Legacy quick settings shortcuts", "Quick Tiles & Widgets", Icons.Filled.DashboardCustomize),
 
     // App & Package Inspectors
     SysToolItem("appmanager_inspector", "App Manager", "Deep APK manifest, permissions & signing cert inspector", "App Inspectors", Icons.Filled.SecurityUpdateGood),
     SysToolItem("inure_manager", "Inure Manager", "Components, services & package explorer", "App Inspectors", Icons.Filled.PermDeviceInformation),
     SysToolItem("devpulse_app_analyzer", "App Analyzer", "Installed package permissions & SDK summary", "App Inspectors", Icons.Filled.Apps),
     SysToolItem("devpulse_screen_time", "Screen Time Stats", "UsageStats app activity breakdown", "App Inspectors", Icons.Filled.Timer),
+
+    // Device Tools (moved from Sark Tools)
+    SysToolItem("bluetooth_finder", "Bluetooth Finder", "BLE proximity & adapter status inspector", "Device Tools", Icons.Filled.PhoneAndroid),
+    SysToolItem("nfc_toolkit", "NFC Toolkit", "NFC hardware & Secure NFC diagnostics", "Device Tools", Icons.Filled.Tune),
+    SysToolItem("screen_grid", "Screen Test Grid", "Full-screen alignment grid & uniformity pattern", "Device Tools", Icons.Filled.PhoneAndroid),
+    SysToolItem("vibration_patterns", "Vibration Patterns", "Tap, double-tap, heartbeat, pulse, wave & SOS haptics", "Device Tools", Icons.Filled.Build),
+    SysToolItem("screen_dimmer", "Screen Dimmer", "Window brightness slider & warm night filter preview", "Device Tools", Icons.Filled.Tune),
+    SysToolItem("system_uptime", "System Uptime", "Boot time, CPU awake & deep sleep cycles", "Device Tools", Icons.Filled.Timer),
 
     // System Status & Utilities
     SysToolItem("status", "System Status", "Heap allocation & processor health", "System Utilities", Icons.Filled.MonitorHeart),
@@ -180,10 +190,39 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         pendingToolId = intent?.getStringExtra("open_tool_id")
         setContent {
-            MaterialTheme {
+            val prefs = remember { getSharedPreferences("sys_tools_prefs", Context.MODE_PRIVATE) }
+            var themeMode by remember {
+                mutableStateOf(
+                    runCatching {
+                        sark.tools.sys.ui.SysThemeMode.valueOf(
+                            prefs.getString("theme_mode", "System") ?: "System"
+                        )
+                    }.getOrDefault(sark.tools.sys.ui.SysThemeMode.System)
+                )
+            }
+            var palette by remember {
+                mutableStateOf(
+                    runCatching {
+                        sark.tools.sys.ui.SysPalette.valueOf(
+                            prefs.getString("theme_palette", "Dynamic") ?: "Dynamic"
+                        )
+                    }.getOrDefault(sark.tools.sys.ui.SysPalette.Dynamic)
+                )
+            }
+            sark.tools.sys.ui.SysExpressiveTheme(themeMode = themeMode, palette = palette) {
                 SystemToolsRoot(
                     launchToolId = pendingToolId,
-                    onConsumeLaunchTool = { pendingToolId = null }
+                    onConsumeLaunchTool = { pendingToolId = null },
+                    themeMode = themeMode,
+                    palette = palette,
+                    onThemeModeChange = { next ->
+                        themeMode = next
+                        prefs.edit().putString("theme_mode", next.name).apply()
+                    },
+                    onPaletteChange = { next ->
+                        palette = next
+                        prefs.edit().putString("theme_palette", next.name).apply()
+                    },
                 )
             }
         }
@@ -200,7 +239,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun SystemToolsRoot(
     launchToolId: String? = null,
-    onConsumeLaunchTool: () -> Unit = {}
+    onConsumeLaunchTool: () -> Unit = {},
+    themeMode: sark.tools.sys.ui.SysThemeMode = sark.tools.sys.ui.SysThemeMode.System,
+    palette: sark.tools.sys.ui.SysPalette = sark.tools.sys.ui.SysPalette.Dynamic,
+    onThemeModeChange: (sark.tools.sys.ui.SysThemeMode) -> Unit = {},
+    onPaletteChange: (sark.tools.sys.ui.SysPalette) -> Unit = {},
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("sys_tools_prefs", Context.MODE_PRIVATE) }
@@ -210,7 +253,7 @@ private fun SystemToolsRoot(
         mutableStateOf(
             prefs.getStringSet(
                 "favorites",
-                setOf("devpulse_dashboard", "devpulse_interactive_tests", "quick_tiles_manager", "widgets_manager", "appmanager_inspector")
+                setOf("devpulse_dashboard", "devpulse_auto_tests", "quick_tiles_manager", "widgets_manager", "appmanager_inspector")
             )?.toSet() ?: emptySet()
         )
     }
@@ -311,7 +354,12 @@ private fun SystemToolsRoot(
                         onOpenTool = { activeToolId = it },
                         onToggleFavorite = ::toggleFavorite
                     )
-                    else -> SettingsTab()
+                    else -> SettingsTab(
+                        themeMode = themeMode,
+                        palette = palette,
+                        onThemeModeChange = onThemeModeChange,
+                        onPaletteChange = onPaletteChange,
+                    )
                 }
             }
         }
@@ -332,7 +380,11 @@ private fun RenderSystemTool(
         "devpulse_data_usage" -> DevPulseDataUsageScreen()
         "devpulse_permissions" -> DevPulsePermissionsScreen()
         "devpulse_export" -> DevPulseExportScreen()
-        "devpulse_interactive_tests" -> DevPulseInteractiveTestsScreen()
+        "devpulse_auto_tests", "devpulse_interactive_tests", "devpulse_tests" -> DevPulseInteractiveTestsScreen("auto")
+        "devpulse_dead_pixel" -> DevPulseInteractiveTestsScreen("display")
+        "devpulse_multitouch" -> DevPulseInteractiveTestsScreen("touch")
+        "devpulse_speaker_test" -> DevPulseInteractiveTestsScreen("audio")
+        "devpulse_sensor_check" -> DevPulseInteractiveTestsScreen("sensors")
         "devpulse_battery" -> DevPulseBatteryScreen()
         "devpulse_cpu" -> DevPulseCpuScreen()
         "devpulse_memory" -> DevPulseMemoryScreen()
@@ -341,17 +393,21 @@ private fun RenderSystemTool(
         "devpulse_thermal" -> DevPulseThermalScreen()
         "devpulse_sensors" -> DevPulseSensorsScreen()
         "devpulse_camera" -> DevPulseCameraScreen()
-        "devpulse_tests" -> DevPulseHardwareTestsScreen()
         "devpulse_root" -> DevPulseRootCheckerScreen()
         "devpulse_integrity" -> DevPulseIntegrityScreen()
         "devpulse_app_analyzer" -> DevPulseAppAnalyzerScreen()
         "devpulse_screen_time" -> DevPulseScreenTimeScreen()
         "devpulse_floating_monitors" -> DevPulseFloatingMonitorScreen()
-        "quick_tiles_manager" -> QuickTilesManagementScreen()
+        "quick_tiles_manager", "toolkit_quick_tiles" -> QuickTilesManagementScreen()
         "widgets_manager" -> WidgetsManagementScreen()
-        "toolkit_quick_tiles" -> ToolkitQuickTilesScreen()
         "appmanager_inspector" -> AppManagerInspectorScreen()
         "inure_manager" -> InureManagerScreen()
+        "bluetooth_finder" -> sark.tools.sys.device.SysBluetoothFinderScreen()
+        "nfc_toolkit" -> sark.tools.sys.device.SysNfcToolkitScreen()
+        "screen_grid" -> sark.tools.sys.device.SysScreenGridScreen()
+        "vibration_patterns" -> sark.tools.sys.device.SysVibrationPatternsScreen()
+        "screen_dimmer" -> sark.tools.sys.device.SysScreenDimmerScreen()
+        "system_uptime" -> sark.tools.sys.device.SysSystemUptimeScreen()
         "essentials_tools" -> EssentialsToolsScreen()
         "gsl_manager" -> GslManagerScreen()
         "status" -> SystemToolsScreen("status")
@@ -498,7 +554,12 @@ private fun SysToolCard(
 }
 
 @Composable
-private fun SettingsTab() {
+private fun SettingsTab(
+    themeMode: sark.tools.sys.ui.SysThemeMode,
+    palette: sark.tools.sys.ui.SysPalette,
+    onThemeModeChange: (sark.tools.sys.ui.SysThemeMode) -> Unit,
+    onPaletteChange: (sark.tools.sys.ui.SysPalette) -> Unit,
+) {
     val context = LocalContext.current
     val grantCmd = "adb shell pm grant sark.tools.sys android.permission.DUMP"
     val revokeCmd = "adb shell pm revoke sark.tools.sys android.permission.DUMP"
@@ -510,7 +571,50 @@ private fun SettingsTab() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Card(shape = RoundedCornerShape(14.dp)) {
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Appearance • Material 3 Expressive",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text("Theme Mode", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    sark.tools.sys.ui.SysThemeMode.entries.forEach { mode ->
+                        androidx.compose.material3.FilterChip(
+                            selected = themeMode == mode,
+                            onClick = { onThemeModeChange(mode) },
+                            label = { Text(mode.label) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                Text("Expressive Palette", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    sark.tools.sys.ui.SysPalette.entries.forEach { p ->
+                        androidx.compose.material3.FilterChip(
+                            selected = palette == p,
+                            onClick = { onPaletteChange(p) },
+                            label = { Text(p.label) },
+                        )
+                    }
+                }
+            }
+        }
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(R.string.adb_guide_title),

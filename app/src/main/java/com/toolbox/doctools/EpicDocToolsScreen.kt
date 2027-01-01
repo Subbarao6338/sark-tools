@@ -56,18 +56,6 @@ object EpicDocLogic {
 
 @Composable
 fun EpicDocToolsScreen(toolId: String = "doc-translator") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "doc-translator" to "Doc Translator",
-        "pdf" to "PDF Hub",
-        "docx-md" to "Word to MD",
-        "text" to "Text Hub",
-        "md-editor" to "Markdown Editor",
-        "finance" to "Finance Hub",
-        "image" to "Image Hub",
-        "image-lab" to "Image Lab"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -75,24 +63,7 @@ fun EpicDocToolsScreen(toolId: String = "doc-translator") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.take(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "doc-translator" -> DocTranslatorUi()
             "docx-md" -> WordToMdUi()
             "md-editor" -> MarkdownEditorUi()

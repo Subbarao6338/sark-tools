@@ -35,7 +35,7 @@ import com.toolbox.core.ui.copyToClipboard
 @Composable
 fun EpicAdvancedToolsScreen(initialTab: String = "KQL") {
     val context = LocalContext.current
-    var tab by remember { mutableStateOf(initialTab) }
+    val tab = initialTab
     var input by remember(tab) {
         mutableStateOf(
             when (tab) {
@@ -84,16 +84,6 @@ fun EpicAdvancedToolsScreen(initialTab: String = "KQL") {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf("KQL", "CSV->MD", "CSV->JSON", "Cron", "JWT", "Minify", "XML").forEach { t ->
-                FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t) })
-            }
-        }
         OutlinedTextField(
             value = input,
             onValueChange = { input = it },

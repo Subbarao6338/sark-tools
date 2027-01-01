@@ -51,17 +51,6 @@ object LifestyleLogic {
 
 @Composable
 fun LifestyleScreen(toolId: String = "fashion-guide") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "fashion-guide" to "Fashion Styling",
-        "clothes-guide" to "Clothes & Care",
-        "traditional-guide" to "Ethnic & Traditional",
-        "worldwide" to "World Fashion",
-        "size-guide" to "Size Guide",
-        "shoes" to "Footwear Guide",
-        "accessories" to "Accessories"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -69,24 +58,7 @@ fun LifestyleScreen(toolId: String = "fashion-guide") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.take(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "shoes" -> ShoesGuideUi()
             "size-guide", "accessories" -> SizeGuideUi()
             "clothes-guide" -> ClothesCareUi()

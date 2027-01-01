@@ -98,21 +98,6 @@ object EpicNetworkLogic {
 
 @Composable
 fun EpicNetworkToolsScreen(toolId: String = "ping") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "ping" to "Ping Tester",
-        "dns" to "DNS Lookup",
-        "whois" to "WHOIS Record",
-        "ip-info" to "IP Info",
-        "geo" to "Geolocation",
-        "ssl" to "SSL Checker",
-        "bluetooth" to "Bluetooth Scanner",
-        "anonymizer" to "PII Anonymizer",
-        "security" to "HMAC Tool",
-        "rsa" to "RSA Keys",
-        "otp" to "OTP Generator"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -120,32 +105,7 @@ fun EpicNetworkToolsScreen(toolId: String = "ping") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.take(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(4).take(4).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.drop(8).forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "ping", "dns", "whois", "ip-info", "geo", "ssl" -> DnsPingUi()
             "bluetooth" -> BluetoothScanUi()
             "anonymizer" -> AnonymizerUi()

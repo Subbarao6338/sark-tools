@@ -70,13 +70,6 @@ object EpicDateTimeLogic {
 
 @Composable
 fun EpicDateTimeScreen(toolId: String = "panchangam") {
-    var selectedTool by remember { mutableStateOf(toolId) }
-    val tools = listOf(
-        "panchangam" to "Telugu Panchangam",
-        "pomodoro" to "Pomodoro Timer",
-        "countdown" to "Countdown Timer"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -84,16 +77,7 @@ fun EpicDateTimeScreen(toolId: String = "panchangam") {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            tools.forEach { (id, name) ->
-                FilterChip(selected = selectedTool == id, onClick = { selectedTool = id }, label = { Text(name) })
-            }
-        }
-
-        when (selectedTool) {
+        when (toolId) {
             "panchangam" -> PanchangamUi()
             "pomodoro" -> PomodoroUi()
             "countdown" -> CountdownUi()
