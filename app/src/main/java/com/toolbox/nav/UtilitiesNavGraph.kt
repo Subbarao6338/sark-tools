@@ -107,15 +107,15 @@ internal fun NavGraphBuilder.utilitiesNavGraph(
     composable<EpicSql> { ToolScreen("SQL Formatter", "sql", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("sql") } }
     composable<EpicXmlFmt> { ToolScreen("XML Formatter", "xml-fmt", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("xml-fmt") } }
     composable<EpicJsonTs> { ToolScreen("JSON to TS Interface", "json-ts", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("json-ts") } }
-    composable<EpicKusto> { ToolScreen("KQL Formatter", "kusto", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("kusto") } }
+    composable<EpicKusto> { ToolScreen("KQL Formatter", "kusto", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicAdvancedToolsScreen("KQL") } }
     composable<EpicDiff> { ToolScreen("Diff Viewer", "diff", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("diff") } }
-    composable<EpicJwt> { ToolScreen("JWT Debugger", "jwt", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("jwt") } }
+    composable<EpicJwt> { ToolScreen("JWT Debugger", "jwt", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicAdvancedToolsScreen("JWT") } }
     composable<EpicUrl> { ToolScreen("URL Tool", "url", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("url") } }
-    composable<EpicCron> { ToolScreen("Cron Parser", "cron", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("cron") } }
-    composable<EpicMinifier> { ToolScreen("Code Minifier", "minifier", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("minifier") } }
+    composable<EpicCron> { ToolScreen("Cron Parser", "cron", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicAdvancedToolsScreen("Cron") } }
+    composable<EpicMinifier> { ToolScreen("Code Minifier", "minifier", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicAdvancedToolsScreen("Minify") } }
     composable<EpicQrBarcode> { ToolScreen("QR & Barcode Generator", "qr-barcode", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("qr-barcode") } }
     composable<EpicInspiration> { ToolScreen("Code Inspiration", "inspiration", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("inspiration") } }
-    composable<EpicMdTable> { ToolScreen("Markdown Table", "md-table", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("md-table") } }
+    composable<EpicMdTable> { ToolScreen("Markdown Table", "md-table", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicAdvancedToolsScreen("CSV->MD") } }
     composable<EpicSqlBuilder> { ToolScreen("SQL Builder", "sql-builder", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.EpicDevToolsScreen("sql-builder") } }
     composable<EpicFashionGuide> { ToolScreen("Fashion Styling Guide", "fashion-guide", navController, sharedTransitionScope, this@composable) { com.toolbox.lifestyle.LifestyleScreen("fashion-guide") } }
     composable<EpicClothesGuide> { ToolScreen("Clothes & Care Guide", "clothes-guide", navController, sharedTransitionScope, this@composable) { com.toolbox.lifestyle.LifestyleScreen("clothes-guide") } }
@@ -155,157 +155,166 @@ internal fun NavGraphBuilder.utilitiesNavGraph(
     composable<JsonSchemaValidatorDest> { ToolScreen("Schema Validator", "json_schema_validator", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.JsonSchemaValidatorScreen() } }
     composable<DevPulseMainDest> {
         ToolScreen("DevPulse Suite", "devpulse_main", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("status")
+            com.toolbox.devpulse.DevPulseMainScreen(
+                onOpenTool = { toolId -> toolDestination(toolId)?.let { navController.navigate(it) } }
+            )
         }
     }
     composable<DevPulseBatteryDest> {
         ToolScreen("Battery Telemetry", "devpulse_battery", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.measurement.battery.BatteryInfoScreen()
+            com.toolbox.devpulse.DevPulseBatteryScreen()
         }
     }
     composable<DevPulseCpuDest> {
         ToolScreen("CPU Monitor", "devpulse_cpu", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.measurement.deviceinfo.DeviceInfoScreen()
+            com.toolbox.devpulse.DevPulseCpuScreen()
         }
     }
     composable<DevPulseMemoryDest> {
         ToolScreen("Memory & Storage", "devpulse_memory", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.everyday.storageanalyzer.StorageAnalyzerScreen()
+            com.toolbox.devpulse.DevPulseMemoryScreen()
         }
     }
     composable<DevPulseDisplayDest> {
         ToolScreen("Display Specs", "devpulse_display", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.measurement.deviceinfo.DeviceInfoScreen()
+            com.toolbox.devpulse.DevPulseDisplayScreen()
         }
     }
     composable<DevPulseNetworkDest> {
         ToolScreen("Network Telemetry", "devpulse_network", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.measurement.networkinfo.NetworkInfoScreen()
+            com.toolbox.devpulse.DevPulseNetworkScreen()
         }
     }
     composable<DevPulseThermalDest> {
         ToolScreen("Thermal Monitor", "devpulse_thermal", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("telemetry")
+            com.toolbox.devpulse.DevPulseThermalScreen()
         }
     }
     composable<DevPulseSensorsDest> {
         ToolScreen("Sensors Diagnostic", "devpulse_sensors", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.measurement.deviceinfo.DeviceInfoScreen()
+            com.toolbox.devpulse.DevPulseSensorsScreen()
         }
     }
     composable<DevPulseCameraDest> {
         ToolScreen("Camera Specs", "devpulse_camera", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.measurement.deviceinfo.DeviceInfoScreen()
+            com.toolbox.devpulse.DevPulseCameraScreen()
         }
     }
     composable<DevPulseTestsDest> {
         ToolScreen("Hardware Tests", "devpulse_tests", navController, sharedTransitionScope, this@composable) {
-            TouchTesterScreen()
+            com.toolbox.devpulse.DevPulseHardwareTestsScreen()
         }
     }
     composable<DevPulseRootDest> {
         ToolScreen("Root Checker", "devpulse_root", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("status")
+            com.toolbox.devpulse.DevPulseRootCheckerScreen()
         }
     }
     composable<DevPulseIntegrityDest> {
         ToolScreen("Play Integrity", "devpulse_integrity", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("status")
+            com.toolbox.devpulse.DevPulseIntegrityScreen()
         }
     }
     composable<DevPulseAppAnalyzerDest> {
         ToolScreen("App Analyzer", "devpulse_app_analyzer", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("status")
+            com.toolbox.devpulse.DevPulseAppAnalyzerScreen()
         }
     }
     composable<DevPulseScreenTimeDest> {
         ToolScreen("Screen Time Stats", "devpulse_screen_time", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("telemetry")
+            com.toolbox.devpulse.DevPulseScreenTimeScreen()
         }
     }
     composable<DevPulseFloatingMonitorsDest> {
         ToolScreen("Floating Monitors", "devpulse_floating_monitors", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("telemetry")
+            com.toolbox.devpulse.DevPulseFloatingMonitorScreen()
         }
     }
     composable<OmniHomeDest> {
         ToolScreen("Omni Toolbox Hub", "omni_home", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("status")
+            com.toolbox.omnitoolbox.OmniHomeScreen(
+                onOpenTool = { toolId -> toolDestination(toolId)?.let { navController.navigate(it) } }
+            )
         }
     }
     composable<OmniBallisticsDest> {
         ToolScreen("Ballistics Simulator", "omni_ballistics", navController, sharedTransitionScope, this@composable) {
-            ScienceLabsScreen()
+            com.toolbox.omnitoolbox.OmniBallisticsScreen()
         }
     }
     composable<OmniPrimeCheckerDest> {
         ToolScreen("Prime Number Checker", "omni_prime_checker", navController, sharedTransitionScope, this@composable) {
-            BrainGamesScreen()
+            com.toolbox.omnitoolbox.OmniPrimeCheckerScreen()
         }
     }
     composable<OmniStarMapDest> {
         ToolScreen("Star Map & Constellations", "omni_star_map", navController, sharedTransitionScope, this@composable) {
-            ScienceLabsScreen()
+            com.toolbox.omnitoolbox.OmniStarMapScreen()
         }
     }
     composable<OmniMoonPhaseDest> {
         ToolScreen("Moon Phase Pro", "omni_moon_phase", navController, sharedTransitionScope, this@composable) {
-            MoonPhaseScreen()
+            com.toolbox.omnitoolbox.OmniMoonPhaseScreen()
         }
     }
     composable<OmniTidesDest> {
         ToolScreen("Ocean Tides Predictor", "omni_tides", navController, sharedTransitionScope, this@composable) {
-            MoonPhaseScreen()
+            com.toolbox.omnitoolbox.OmniTidesScreen()
         }
     }
     composable<OmniSignalMirrorDest> {
         ToolScreen("Signal Mirror SOS", "omni_signal_mirror", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.everyday.mirror.MirrorScreen()
+            com.toolbox.omnitoolbox.OmniSignalMirrorScreen()
         }
     }
     composable<OmniSurvivalGuideDest> {
         ToolScreen("Outdoor Survival Guide", "omni_survival_guide", navController, sharedTransitionScope, this@composable) {
-            LifestyleScreen()
+            com.toolbox.omnitoolbox.OmniSurvivalGuideScreen()
         }
     }
     composable<OmniBeaconNavDest> {
         ToolScreen("Beacon Navigation", "omni_beacon_nav", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("status")
+            com.toolbox.omnitoolbox.OmniBeaconNavScreen()
         }
     }
     composable<OmniWeatherForecastDest> {
         ToolScreen("Barometric Weather Forecast", "omni_weather_forecast", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("telemetry")
+            com.toolbox.omnitoolbox.OmniWeatherForecastScreen()
         }
     }
     composable<OmniTeluguPanchangamDest> {
         ToolScreen("Telugu Panchangam", "omni_telugu_panchangam", navController, sharedTransitionScope, this@composable) {
-            EpicDateTimeScreen("panchangam")
+            com.toolbox.omnitoolbox.OmniTeluguPanchangamScreen()
         }
     }
     composable<ToolkitQuickTilesDest> {
         ToolScreen("Toolkit Tiles", "toolkit_quick_tiles", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.tiles.QuickTilesManagementScreen(onBack = { navController.popBackStack() })
+            com.toolbox.companion.ToolkitQuickTilesScreen()
         }
     }
     composable<EssentialsToolsDest> {
         ToolScreen("Essentials Tools", "essentials_tools", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("status")
+            com.toolbox.companion.EssentialsToolsScreen()
         }
     }
     composable<GslManagerDest> {
         ToolScreen("GSL Shortcuts", "gsl_manager", navController, sharedTransitionScope, this@composable) {
-            com.toolbox.core.shortcuts.ShortcutsManagementScreen(onBack = { navController.popBackStack() })
+            com.toolbox.companion.GslManagerScreen()
         }
     }
     composable<AppManagerInspectorDest> {
         ToolScreen("App Manager", "appmanager_inspector", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("status")
+            com.toolbox.companion.AppManagerInspectorScreen()
         }
     }
     composable<InureManagerDest> {
         ToolScreen("Inure Manager", "inure_manager", navController, sharedTransitionScope, this@composable) {
-            SystemToolsScreen("status")
+            com.toolbox.companion.InureManagerScreen()
+        }
+    }
+    composable<DailyToolsPdfDest> {
+        ToolScreen("DailyTools PDF Hub", "dailytools_pdf_hub", navController, sharedTransitionScope, this@composable) {
+            com.toolbox.companion.DailyToolsPdfHubScreen()
         }
     }
 }
