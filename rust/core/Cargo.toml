@@ -1,0 +1,14 @@
+[package]
+name = "sark_tools_core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "wasm32-safe core business logic and tool registry for Sark Tools"
+
+[features]
+default = []
+storage-web = []
+storage-native = []
+
+[dependencies]
+sark_tools_common = { path = "../common" }

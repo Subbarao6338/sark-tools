@@ -13,3 +13,13 @@
 backup/*.txt
 logcat*.txt
 live_logcat.txt
+/rust/target
+/sys/build
+/desktop/.dart_tool
+/desktop/build
+/desktop-sys/.dart_tool
+/desktop-sys/build
+/web/node_modules
+/web/build
+/web-sys/node_modules
+/web-sys/build

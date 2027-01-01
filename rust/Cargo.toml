@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+    "common",
+    "core",
+    "native",
+    "uniffi",
+    "api",
+    "wasm",
+    "sys_core",
+    "sys_native",
+    "sys_helper",
+    "uniffi_sys",
+    "api_sys",
+    "wasm_sys",
+]
+
+[workspace.package]
+version = "0.1.4"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+panic = "abort"
+codegen-units = 1
+strip = true

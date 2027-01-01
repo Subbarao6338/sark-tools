@@ -1,0 +1,11 @@
+{
+  "name": "sark-tools-sys-web",
+  "version": "0.1.4",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  }
+}

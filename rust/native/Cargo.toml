@@ -1,0 +1,10 @@
+[package]
+name = "sark_tools_native"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native-only disk, file checksum, and system metadata implementations behind core traits"
+
+[dependencies]
+sark_tools_common = { path = "../common" }
+sark_tools_core = { path = "../core" }
