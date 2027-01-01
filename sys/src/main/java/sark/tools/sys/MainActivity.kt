@@ -133,7 +133,7 @@ private val ALL_SYS_TOOLS = listOf(
     SysToolItem("devpulse_export", "Export Diagnostic Report", "Generate & share TXT or JSON hardware report", "DevPulse Overview", Icons.Filled.Share),
 
     // Live Hardware & Telemetry
-    SysToolItem("devpulse_battery", "Battery Telemetry", "Health, voltage, temperature & charge state", "Hardware & Telemetry", Icons.Filled.BatteryChargingFull),
+    SysToolItem("devpulse_battery", "Battery Health & Telemetry", "Health %, wear, cycle count, capacity, voltage & temp", "Hardware & Telemetry", Icons.Filled.BatteryChargingFull),
     SysToolItem("devpulse_cpu", "CPU Monitor", "Cores, frequencies & live load", "Hardware & Telemetry", Icons.Filled.Speed),
     SysToolItem("devpulse_memory", "Memory & Storage", "RAM & internal storage breakdown", "Hardware & Telemetry", Icons.Filled.Memory),
     SysToolItem("devpulse_display", "Display Specs", "Resolution, DPI, refresh rate & HDR", "Hardware & Telemetry", Icons.Filled.PhoneAndroid),

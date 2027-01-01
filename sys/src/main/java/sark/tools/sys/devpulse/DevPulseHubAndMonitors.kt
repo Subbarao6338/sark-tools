@@ -282,6 +282,52 @@ fun DevPulseBatteryScreen() {
     val currentMa = if (currentUa != Int.MIN_VALUE) currentUa / 1000.0 else null
     val powerW = if (currentMa != null && voltageMv > 0) (currentMa / 1000.0) * (voltageMv / 1000.0) else null
 
+    val cycleCount = remember(tick) {
+        val fromIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            intent?.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1) ?: -1
+        } else {
+            -1
+        }
+        val fromSys = listOf(
+            "/sys/class/power_supply/battery/cycle_count",
+            "/sys/class/power_supply/bms/cycle_count",
+        ).firstNotNullOfOrNull { readSysFile(it)?.toIntOrNull()?.takeIf { c -> c >= 0 } }
+        when {
+            fromIntent >= 0 -> fromIntent
+            fromSys != null -> fromSys
+            else -> -1
+        }
+    }
+
+    val designCapMah = remember {
+        readDesignCapacityMah(context)
+    }
+
+    val (fullCapMah, fullCapSource) = remember(tick, pct, chargeCounterUah) {
+        val sysFull = readFullChargeCapacityMah()
+        when {
+            sysFull != null && sysFull > 500.0 -> sysFull to "Kernel sysfs"
+            chargeCounterUah > 0 && pct >= 10 -> {
+                val est = (chargeCounterUah / 1000.0) / (pct / 100.0)
+                if (est in 500.0..15000.0) est to "Estimated from charge counter" else null to "Unavailable"
+            }
+            else -> null to "Unavailable"
+        }
+    }
+
+    val healthPct: Double? = if (designCapMah != null && designCapMah > 0 && fullCapMah != null && fullCapMah > 0) {
+        ((fullCapMah / designCapMah) * 100.0).coerceIn(1.0, 120.0)
+    } else {
+        null
+    }
+    val healthRating = when {
+        healthPct == null -> health
+        healthPct >= 90.0 -> "Excellent"
+        healthPct >= 80.0 -> "Good"
+        healthPct >= 70.0 -> "Fair (Noticeable Wear)"
+        else -> "Degraded — Consider Replacement"
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -289,7 +335,46 @@ fun DevPulseBatteryScreen() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        DevSectionCard(title = "Charge Level: $pct% ($status)") {
+        // Dedicated Battery Health Card (separate from remaining charge %)
+        DevSectionCard(
+            title = if (healthPct != null) {
+                String.format(Locale.US, "Battery Health: %.1f%% (%s)", healthPct.coerceAtMost(100.0), healthRating)
+            } else {
+                "Battery Health: $health"
+            }
+        ) {
+            if (healthPct != null && fullCapMah != null && designCapMah != null) {
+                LinearProgressIndicator(
+                    progress = { (healthPct / 100.0).toFloat().coerceIn(0f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                DevMetricRow("Health Capacity", String.format(Locale.US, "%.1f%%", healthPct.coerceAtMost(100.0)))
+                DevMetricRow("Estimated Wear", String.format(Locale.US, "%.1f%%", (100.0 - healthPct).coerceAtLeast(0.0)))
+                DevMetricRow("Full Charge Capacity", String.format(Locale.US, "%.0f mAh", fullCapMah))
+                DevMetricRow("Design Capacity", String.format(Locale.US, "%.0f mAh", designCapMah))
+                DevMetricRow("Capacity Source", fullCapSource)
+            } else {
+                if (designCapMah != null) {
+                    DevMetricRow("Design Capacity", String.format(Locale.US, "%.0f mAh", designCapMah))
+                }
+                if (fullCapMah != null) {
+                    DevMetricRow("Full Charge Capacity", String.format(Locale.US, "%.0f mAh", fullCapMah))
+                }
+                Text(
+                    text = "Exact health % requires kernel capacity counters or charge counter readings (unavailable or restricted by this device/ROM). Plug in or keep charge above 10% for an estimate.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            DevMetricRow("Android Health Status", health)
+            DevMetricRow("Cycle Count", if (cycleCount >= 0) "$cycleCount cycles" else "Not reported by device")
+        }
+
+        // Separate Charge Level Card
+        DevSectionCard(title = "Remaining Charge: $pct% ($status)") {
             LinearProgressIndicator(
                 progress = { (pct / 100f).coerceIn(0f, 1f) },
                 modifier = Modifier
@@ -297,7 +382,6 @@ fun DevPulseBatteryScreen() {
                     .height(10.dp)
             )
             Spacer(modifier = Modifier.height(6.dp))
-            DevMetricRow("Health", health)
             DevMetricRow("Power Source", plugged)
             DevMetricRow("Temperature", String.format(Locale.US, "%.1f °C", tempC))
             DevMetricRow("Voltage", "$voltageMv mV")
@@ -313,6 +397,43 @@ fun DevPulseBatteryScreen() {
             }
         }
     }
+}
+
+private fun readDesignCapacityMah(context: Context): Double? {
+    val fromProfile = runCatching {
+        val powerProfileClass = Class.forName("com.android.internal.os.PowerProfile")
+        val instance = powerProfileClass.getConstructor(Context::class.java).newInstance(context)
+        val cap = powerProfileClass.getMethod("getBatteryCapacity").invoke(instance) as? Double
+        cap?.takeIf { it in 500.0..20000.0 }
+    }.getOrNull()
+    if (fromProfile != null) return fromProfile
+
+    val paths = listOf(
+        "/sys/class/power_supply/battery/charge_full_design",
+        "/sys/class/power_supply/bms/charge_full_design",
+        "/sys/class/power_supply/battery/batt_capacity_design",
+    )
+    for (p in paths) {
+        val raw = readSysFile(p)?.toDoubleOrNull() ?: continue
+        val mah = if (raw > 20000.0) raw / 1000.0 else raw
+        if (mah in 500.0..20000.0) return mah
+    }
+    return null
+}
+
+private fun readFullChargeCapacityMah(): Double? {
+    val paths = listOf(
+        "/sys/class/power_supply/battery/charge_full",
+        "/sys/class/power_supply/bms/charge_full",
+        "/sys/class/power_supply/battery/fg_full_cap",
+        "/sys/class/power_supply/battery/charge_full_real",
+    )
+    for (p in paths) {
+        val raw = readSysFile(p)?.toDoubleOrNull() ?: continue
+        val mah = if (raw > 20000.0) raw / 1000.0 else raw
+        if (mah in 500.0..20000.0) return mah
+    }
+    return null
 }
 
 /** Real CPU topology and live per-core frequency monitor. */
