@@ -1,4 +1,4 @@
-package com.toolbox.companion
+package sark.tools.sys.companion
 
 import android.content.Context
 import android.content.pm.PackageInfo
@@ -26,9 +26,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.toolbox.core.ui.copyToClipboard
-import com.toolbox.devpulse.DevMetricRow
-import com.toolbox.devpulse.DevSectionCard
+import sark.tools.sys.ui.copyToClipboard
+import sark.tools.sys.devpulse.DevMetricRow
+import sark.tools.sys.devpulse.DevSectionCard
 import java.security.MessageDigest
 
 data class DeepManifestSnapshot(

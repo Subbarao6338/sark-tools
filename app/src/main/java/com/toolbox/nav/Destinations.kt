@@ -341,9 +341,6 @@ import kotlinx.serialization.Serializable
 @Serializable object EpicAccessories
 @Serializable object EpicSocial
 @Serializable object EpicSocialDownloader
-@Serializable object EpicStatus
-@Serializable object EpicTelemetry
-@Serializable object EpicLineage
 @Serializable object EpicExtensionSources
 @Serializable object EpicArchive
 @Serializable object EpicUrl2pdf
@@ -370,23 +367,6 @@ import kotlinx.serialization.Serializable
 @Serializable object JsonSchemaValidatorDest
 @Serializable object TextDiffViewerDest
 
-// DevPulse Destinations
-@Serializable object DevPulseMainDest
-@Serializable object DevPulseBatteryDest
-@Serializable object DevPulseCpuDest
-@Serializable object DevPulseMemoryDest
-@Serializable object DevPulseDisplayDest
-@Serializable object DevPulseNetworkDest
-@Serializable object DevPulseThermalDest
-@Serializable object DevPulseSensorsDest
-@Serializable object DevPulseCameraDest
-@Serializable object DevPulseTestsDest
-@Serializable object DevPulseRootDest
-@Serializable object DevPulseIntegrityDest
-@Serializable object DevPulseAppAnalyzerDest
-@Serializable object DevPulseScreenTimeDest
-@Serializable object DevPulseFloatingMonitorsDest
-
 // OmniToolbox Destinations
 @Serializable object OmniHomeDest
 @Serializable object OmniBallisticsDest
@@ -401,9 +381,4 @@ import kotlinx.serialization.Serializable
 @Serializable object OmniTeluguPanchangamDest
 
 // Companion Module Destinations
-@Serializable object ToolkitQuickTilesDest
-@Serializable object EssentialsToolsDest
-@Serializable object GslManagerDest
-@Serializable object AppManagerInspectorDest
-@Serializable object InureManagerDest
 @Serializable object DailyToolsPdfDest

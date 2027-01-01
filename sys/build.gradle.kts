@@ -26,8 +26,33 @@ android {
         }
     }
 
+    signingConfigs {
+        val releaseKeystore = run {
+            val rootRelease = rootProject.file("release.jks")
+            val homeRelease = file("${System.getProperty("user.home")}/.android/release.jks")
+            if (rootRelease.exists()) rootRelease else homeRelease
+        }
+        val envPassword = System.getenv("KEYSTORE_PASSWORD") ?: System.getenv("KEY_PASSWORD") ?: ""
+        val fallbackPass = if (releaseKeystore.name == "release.jks") "sarktools" else "android"
+        val resolvedPassword = envPassword.ifEmpty { fallbackPass }
+        val resolvedAlias = System.getenv("KEY_ALIAS") ?: "sarktools"
+
+        create("shared") {
+            if (releaseKeystore.exists()) {
+                storeFile = releaseKeystore
+                storePassword = resolvedPassword
+                keyAlias = resolvedAlias
+                keyPassword = resolvedPassword
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("shared")
+        }
         release {
+            signingConfig = signingConfigs.getByName("shared")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

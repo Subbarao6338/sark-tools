@@ -1,4 +1,4 @@
-package com.toolbox.companion
+package sark.tools.sys.companion
 
 import android.app.Activity
 import android.app.ActivityManager
@@ -47,10 +47,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.toolbox.core.ui.copyToClipboard
-import com.toolbox.devpulse.DevMetricRow
-import com.toolbox.devpulse.DevSectionCard
-import com.toolbox.devpulse.formatBytes
+import sark.tools.sys.ui.copyToClipboard
+import sark.tools.sys.devpulse.DevMetricRow
+import sark.tools.sys.devpulse.DevSectionCard
+import sark.tools.sys.devpulse.formatBytes
 import kotlin.random.Random
 
 /** Interactive suite covering the 23 Quick Settings tiles from legacy/toolkit/tiles. */

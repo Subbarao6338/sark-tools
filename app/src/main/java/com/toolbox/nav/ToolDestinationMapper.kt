@@ -274,9 +274,6 @@ internal fun toolDestination(toolId: String): Any? = when (toolId) {
     "accessories" -> EpicAccessories
     "social" -> EpicSocial
     "social-downloader" -> EpicSocialDownloader
-    "status" -> EpicStatus
-    "telemetry" -> EpicTelemetry
-    "lineage" -> EpicLineage
     "extension-sources" -> EpicExtensionSources
     "archive" -> EpicArchive
     "url2pdf" -> EpicUrl2pdf
@@ -316,23 +313,6 @@ internal fun toolDestination(toolId: String): Any? = when (toolId) {
     "json_schema_validator" -> JsonSchemaValidatorDest
     "text_diff_viewer" -> TextDiffViewerDest
 
-    // DevPulse Tool Destinations
-    "devpulse_main" -> DevPulseMainDest
-    "devpulse_battery" -> DevPulseBatteryDest
-    "devpulse_cpu" -> DevPulseCpuDest
-    "devpulse_memory" -> DevPulseMemoryDest
-    "devpulse_display" -> DevPulseDisplayDest
-    "devpulse_network" -> DevPulseNetworkDest
-    "devpulse_thermal" -> DevPulseThermalDest
-    "devpulse_sensors" -> DevPulseSensorsDest
-    "devpulse_camera" -> DevPulseCameraDest
-    "devpulse_tests" -> DevPulseTestsDest
-    "devpulse_root" -> DevPulseRootDest
-    "devpulse_integrity" -> DevPulseIntegrityDest
-    "devpulse_app_analyzer" -> DevPulseAppAnalyzerDest
-    "devpulse_screen_time" -> DevPulseScreenTimeDest
-    "devpulse_floating_monitors" -> DevPulseFloatingMonitorsDest
-
     // OmniToolbox Destinations
     "omni_home" -> OmniHomeDest
     "omni_ballistics" -> OmniBallisticsDest
@@ -347,11 +327,6 @@ internal fun toolDestination(toolId: String): Any? = when (toolId) {
     "omni_telugu_panchangam" -> OmniTeluguPanchangamDest
 
     // Companion Modules Destinations
-    "toolkit_quick_tiles" -> ToolkitQuickTilesDest
-    "essentials_tools" -> EssentialsToolsDest
-    "gsl_manager" -> GslManagerDest
-    "appmanager_inspector" -> AppManagerInspectorDest
-    "inure_manager" -> InureManagerDest
     "dailytools_pdf_hub" -> DailyToolsPdfDest
     else -> null
 }

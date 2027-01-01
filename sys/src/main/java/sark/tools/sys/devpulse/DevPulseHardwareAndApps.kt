@@ -1,4 +1,4 @@
-package com.toolbox.devpulse
+package sark.tools.sys.devpulse
 
 import android.app.AppOpsManager
 import android.app.KeyguardManager
@@ -159,7 +159,7 @@ fun DevPulseCameraScreen() {
                 val mp = size?.let { String.format(Locale.US, "%.1f MP (%d×%d)", (it.width * it.height) / 1_000_000.0, it.width, it.height) } ?: "N/A"
                 val flash = ch.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
                 val hwLevel = when (ch.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL)) {
-                    CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEVEL_3 -> "LEVEL_3"
+                    CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_3 -> "LEVEL_3"
                     CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_FULL -> "FULL"
                     CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED -> "LIMITED"
                     CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY -> "LEGACY"
