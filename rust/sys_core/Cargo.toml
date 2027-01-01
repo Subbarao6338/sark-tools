@@ -1,0 +1,9 @@
+[package]
+name = "sark_tools_sys_core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "wasm32-safe core for Sark System Tools (sark.tools.sys): registry, policy, permission tiers, ADB/HyperOS guides, zero network"
+
+[dependencies]
+sark_tools_common = { path = "../common" }

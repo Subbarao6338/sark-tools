@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Sark System Tools</string>
+    <string name="tab_favorites">Favorites</string>
+    <string name="tab_tools">Tools</string>
+    <string name="tab_settings">Settings</string>
+    <string name="adb_guide_title">One-Time ADB Activation</string>
+    <string name="adb_guide_body">1. Enable Developer Options and USB Debugging.\n2. Run: adb shell pm grant sark.tools.sys android.permission.DUMP\n3. Revoke anytime: adb shell pm revoke sark.tools.sys android.permission.DUMP\n4. HyperOS: Enable Autostart, set Battery Saver to No restrictions, and allow background pop-up windows.</string>
+</resources>

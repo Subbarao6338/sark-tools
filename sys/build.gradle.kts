@@ -1,0 +1,75 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+
+val githubRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 14
+val calculatedVersionCode = githubRunNumber
+val major = 0
+val minor = calculatedVersionCode / 10
+val patch = calculatedVersionCode % 10
+val calculatedVersionName = "$major.$minor.$patch"
+
+android {
+    namespace = "sark.tools.sys"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "sark.tools.sys"
+        minSdk = 29
+        targetSdk = 36
+        versionCode = calculatedVersionCode
+        versionName = calculatedVersionName
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        androidResources.localeFilters += listOf("en", "te")
+
+        ndk {
+            abiFilters.clear()
+            abiFilters.add("arm64-v8a")
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    base {
+        archivesName.set("sark-system-tools-$calculatedVersionName")
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    kotlin {
+        jvmToolchain(21)
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+dependencies {
+    val composeBom = platform(libs.compose.bom)
+    implementation(composeBom)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.graphics)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons)
+    implementation(libs.compose.foundation)
+
+    implementation(libs.activity.compose)
+    implementation(libs.core.ktx)
+    implementation(libs.lifecycle.runtime.compose)
+
+    testImplementation(libs.junit)
+}

@@ -1,0 +1,14 @@
+[package]
+name = "sark_tools_api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Thin desktop flutter_rust_bridge v2 adapter for Sark Tools (zero business logic)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+sark_tools_common = { path = "../common" }
+sark_tools_core = { path = "../core" }
+sark_tools_native = { path = "../native" }

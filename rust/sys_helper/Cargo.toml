@@ -1,0 +1,15 @@
+[package]
+name = "sark_sys_helper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Allow-listed typed privileged helper binary for Sark System Tools (no shell, audit log, reversible backups)"
+
+[[bin]]
+name = "sark_sys_helper"
+path = "src/main.rs"
+
+[dependencies]
+sark_tools_common = { path = "../common" }
+sark_tools_sys_core = { path = "../sys_core" }
+sark_tools_sys_native = { path = "../sys_native" }

@@ -1,0 +1,23 @@
+name: Parity & Rust Workspace
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust-and-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Check parity and policy gates
+        run: python3 scripts/check_parity.py
+      - name: Test Rust workspace
+        run: cargo test --manifest-path rust/Cargo.toml --workspace
+      - name: Clippy Rust workspace
+        run: cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: Build privileged helper binary
+        run: cargo build --manifest-path rust/Cargo.toml -p sark_sys_helper

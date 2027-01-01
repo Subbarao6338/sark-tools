@@ -1,0 +1,13 @@
+[package]
+name = "sark_tools_wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Thin web wasm-bindgen adapter for Sark Tools (zero business logic)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+sark_tools_common = { path = "../common" }
+sark_tools_core = { path = "../core", features = ["storage-web"] }

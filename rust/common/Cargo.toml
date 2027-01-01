@@ -1,0 +1,6 @@
+[package]
+name = "sark_tools_common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "wasm32-safe shared types, localization (en/te), registry models, and EventSink for Sark Tools & Sark System Tools"

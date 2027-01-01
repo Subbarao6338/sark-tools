@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">సార్క్ సిస్టమ్ టూల్స్</string>
+    <string name="tab_favorites">ఇష్టమైనవి</string>
+    <string name="tab_tools">టూల్స్</string>
+    <string name="tab_settings">సెట్టింగ్‌లు</string>
+    <string name="adb_guide_title">ఒకసారి ADB యాక్టివేషన్</string>
+    <string name="adb_guide_body">1. డెవలపర్ ఆప్షన్లు మరియు USB డీబగ్గింగ్ ఆన్ చేయండి.\n2. రన్ చేయండి: adb shell pm grant sark.tools.sys android.permission.DUMP\n3. రద్దు చేయడానికి: adb shell pm revoke sark.tools.sys android.permission.DUMP\n4. HyperOS: ఆటోస్టార్ట్ ఆన్ చేసి, బ్యాటరీ సేవర్‌ను No restrictions కు సెట్ చేయండి.</string>
+</resources>

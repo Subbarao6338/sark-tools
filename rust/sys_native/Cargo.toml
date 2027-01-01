@@ -1,0 +1,10 @@
+[package]
+name = "sark_tools_sys_native"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native Windows/Linux SystemProvider implementations for Sark System Tools (zero network code)"
+
+[dependencies]
+sark_tools_common = { path = "../common" }
+sark_tools_sys_core = { path = "../sys_core" }

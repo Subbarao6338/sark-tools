@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Toolbox"
 include(":app")
+include(":sys")
