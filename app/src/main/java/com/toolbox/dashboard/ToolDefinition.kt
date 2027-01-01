@@ -314,6 +314,18 @@ import androidx.compose.material.icons.filled.Web
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.WifiFind
 import androidx.compose.material.icons.filled.WorkHistory
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.DeveloperMode
+import androidx.compose.material.icons.filled.HomeRepairService
+import androidx.compose.material.icons.filled.NightlightRound
+import androidx.compose.material.icons.filled.PictureInPicture
+import androidx.compose.material.icons.filled.SecurityUpdateGood
+import androidx.compose.material.icons.filled.Shortcut
+import androidx.compose.material.icons.filled.SportsScore
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
@@ -3223,7 +3235,7 @@ val allTools = listOf(
         id = "omni_signal_mirror",
         name = "Signal Mirror SOS",
         icon = Icons.Default.Highlight,
-        category = ToolCategory.Lighting,
+        category = ToolCategory.EverydayTools,
         description = "Emergency flash signaling tool with precision aiming reticle for outdoor rescue.",
         searchKeywords = listOf("mirror", "sos", "flash"),
     ),

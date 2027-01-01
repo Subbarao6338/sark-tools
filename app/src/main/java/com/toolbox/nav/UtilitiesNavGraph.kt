@@ -154,186 +154,133 @@ internal fun NavGraphBuilder.utilitiesNavGraph(
     composable<CronExplainerDest> { ToolScreen("Cron Explainer", "cron_explainer", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.CronExplainerScreen() } }
     composable<JsonSchemaValidatorDest> { ToolScreen("Schema Validator", "json_schema_validator", navController, sharedTransitionScope, this@composable) { com.toolbox.devtools.JsonSchemaValidatorScreen() } }
     composable<DevPulseMainDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
         ToolScreen("DevPulse Suite", "devpulse_main", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.MainScreen(viewModel = devPulseVm)
+            SystemToolsScreen("status")
         }
     }
     composable<DevPulseBatteryDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("Battery Telemetry", "devpulse_battery", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.BatteryScreen(batteryInfo = dpUiState.batteryInfo)
+            com.toolbox.measurement.battery.BatteryInfoScreen()
         }
     }
     composable<DevPulseCpuDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("CPU Monitor", "devpulse_cpu", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.CpuScreen(cpuInfo = dpUiState.cpuInfo)
+            com.toolbox.measurement.deviceinfo.DeviceInfoScreen()
         }
     }
     composable<DevPulseMemoryDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("Memory & Storage", "devpulse_memory", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.MemoryScreen(memoryInfo = dpUiState.memoryInfo)
+            com.toolbox.everyday.storageanalyzer.StorageAnalyzerScreen()
         }
     }
     composable<DevPulseDisplayDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("Display Specs", "devpulse_display", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.DisplayScreen(displayInfo = dpUiState.displayInfo)
+            com.toolbox.measurement.deviceinfo.DeviceInfoScreen()
         }
     }
     composable<DevPulseNetworkDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("Network Telemetry", "devpulse_network", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.NetworkScreen(networkInfo = dpUiState.networkInfo)
+            com.toolbox.measurement.networkinfo.NetworkInfoScreen()
         }
     }
     composable<DevPulseThermalDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("Thermal Monitor", "devpulse_thermal", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.ThermalScreen(thermalInfo = dpUiState.thermalInfo)
+            SystemToolsScreen("telemetry")
         }
     }
     composable<DevPulseSensorsDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("Sensors Diagnostic", "devpulse_sensors", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.SensorsScreen(sensorInfo = dpUiState.sensorInfo)
+            com.toolbox.measurement.deviceinfo.DeviceInfoScreen()
         }
     }
     composable<DevPulseCameraDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("Camera Specs", "devpulse_camera", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.CameraScreen(
-                cameraInfo = dpUiState.cameraInfo,
-                selectedCameraId = dpUiState.selectedCameraId,
-                onSelectCamera = devPulseVm::selectCamera
-            )
+            com.toolbox.measurement.deviceinfo.DeviceInfoScreen()
         }
     }
     composable<DevPulseTestsDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("Hardware Tests", "devpulse_tests", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.TestsScreen(
-                testsList = dpUiState.testsList,
-                onUpdateTestStatus = devPulseVm::updateTestStatus
-            )
+            TouchTesterScreen()
         }
     }
     composable<DevPulseRootDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("Root Checker", "devpulse_root", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.RootCheckerScreen(
-                uiState = dpUiState,
-                onBack = { navController.popBackStack() }
-            )
+            SystemToolsScreen("status")
         }
     }
     composable<DevPulseIntegrityDest> {
         ToolScreen("Play Integrity", "devpulse_integrity", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.PlayIntegrityScreen(onBack = { navController.popBackStack() })
+            SystemToolsScreen("status")
         }
     }
     composable<DevPulseAppAnalyzerDest> {
-        val devPulseVm: com.hamraj37.devpulse.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-        val dpUiState by devPulseVm.uiState.collectAsState()
         ToolScreen("App Analyzer", "devpulse_app_analyzer", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.AppAnalyzerScreen(
-                uiState = dpUiState,
-                onBack = { navController.popBackStack() }
-            )
+            SystemToolsScreen("status")
         }
     }
     composable<DevPulseScreenTimeDest> {
         ToolScreen("Screen Time Stats", "devpulse_screen_time", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.ScreenTimeScreen(onBack = { navController.popBackStack() })
+            SystemToolsScreen("telemetry")
         }
     }
     composable<DevPulseFloatingMonitorsDest> {
         ToolScreen("Floating Monitors", "devpulse_floating_monitors", navController, sharedTransitionScope, this@composable) {
-            com.hamraj37.devpulse.ui.screens.FloatingMonitorsScreen(onBack = { navController.popBackStack() })
+            SystemToolsScreen("telemetry")
         }
     }
     composable<OmniHomeDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Omni Toolbox Hub", "omni_home", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.HomeScreen(
-                navController = innerNavController,
-                showCategoryCounts = true,
-                favorites = emptySet(),
-                onToggleFavorite = {}
-            )
+            SystemToolsScreen("status")
         }
     }
     composable<OmniBallisticsDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Ballistics Simulator", "omni_ballistics", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.science.BallisticsScreen(navController = innerNavController)
+            ScienceLabsScreen()
         }
     }
     composable<OmniPrimeCheckerDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Prime Number Checker", "omni_prime_checker", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.science.PrimeCheckerScreen(navController = innerNavController)
+            BrainGamesScreen()
         }
     }
     composable<OmniStarMapDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Star Map & Constellations", "omni_star_map", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.astronomy.StarMapScreen(navController = innerNavController)
+            ScienceLabsScreen()
         }
     }
     composable<OmniMoonPhaseDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Moon Phase Pro", "omni_moon_phase", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.astronomy.MoonPhaseScreen(navController = innerNavController)
+            MoonPhaseScreen()
         }
     }
     composable<OmniTidesDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Ocean Tides Predictor", "omni_tides", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.environment.TidesScreen(navController = innerNavController)
+            MoonPhaseScreen()
         }
     }
     composable<OmniSignalMirrorDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Signal Mirror SOS", "omni_signal_mirror", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.survival.SignalMirrorScreen(navController = innerNavController)
+            com.toolbox.everyday.mirror.MirrorScreen()
         }
     }
     composable<OmniSurvivalGuideDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Outdoor Survival Guide", "omni_survival_guide", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.outdoor.SurvivalGuideScreen(navController = innerNavController)
+            LifestyleScreen()
         }
     }
     composable<OmniBeaconNavDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Beacon Navigation", "omni_beacon_nav", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.outdoor.BeaconNavigationScreen(navController = innerNavController)
+            SystemToolsScreen("status")
         }
     }
     composable<OmniWeatherForecastDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
         ToolScreen("Barometric Weather Forecast", "omni_weather_forecast", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.environment.WeatherForecastScreen(navController = innerNavController)
+            SystemToolsScreen("telemetry")
         }
     }
     composable<OmniTeluguPanchangamDest> {
-        val innerNavController = androidx.navigation.compose.rememberNavController()
-        val omniVm: omni.toolbox.viewmodel.OmniViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
         ToolScreen("Telugu Panchangam", "omni_telugu_panchangam", navController, sharedTransitionScope, this@composable) {
-            omni.toolbox.ui.screens.utility.TeluguPanchangamScreen(navController = innerNavController, viewModel = omniVm)
+            EpicDateTimeScreen("panchangam")
         }
     }
     composable<ToolkitQuickTilesDest> {
@@ -342,91 +289,23 @@ internal fun NavGraphBuilder.utilitiesNavGraph(
         }
     }
     composable<EssentialsToolsDest> {
-        val context = androidx.compose.ui.platform.LocalContext.current
         ToolScreen("Essentials Tools", "essentials_tools", navController, sharedTransitionScope, this@composable) {
-            androidx.compose.foundation.layout.Box(
-                modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
-                contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                androidx.compose.material3.Button(
-                    onClick = {
-                        try {
-                            val intent = android.content.Intent(context, com.sameerasw.essentials.MainActivity::class.java)
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            // Handle fallback
-                        }
-                    }
-                ) {
-                    androidx.compose.material3.Text("Launch Essentials Suite")
-                }
-            }
+            SystemToolsScreen("status")
         }
     }
     composable<GslManagerDest> {
-        val context = androidx.compose.ui.platform.LocalContext.current
         ToolScreen("GSL Shortcuts", "gsl_manager", navController, sharedTransitionScope, this@composable) {
-            androidx.compose.foundation.layout.Box(
-                modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
-                contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                androidx.compose.material3.Button(
-                    onClick = {
-                        try {
-                            val intent = android.content.Intent(context, com.wstxda.gsl.activity.ManagerActivity::class.java)
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            // Handle fallback
-                        }
-                    }
-                ) {
-                    androidx.compose.material3.Text("Launch GSL Manager")
-                }
-            }
+            com.toolbox.core.shortcuts.ShortcutsManagementScreen(onBack = { navController.popBackStack() })
         }
     }
     composable<AppManagerInspectorDest> {
-        val context = androidx.compose.ui.platform.LocalContext.current
         ToolScreen("App Manager", "appmanager_inspector", navController, sharedTransitionScope, this@composable) {
-            androidx.compose.foundation.layout.Box(
-                modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
-                contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                androidx.compose.material3.Button(
-                    onClick = {
-                        try {
-                            val intent = android.content.Intent(context, io.github.muntashirakon.AppManager.main.MainActivity::class.java)
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            // Handle fallback
-                        }
-                    }
-                ) {
-                    androidx.compose.material3.Text("Launch App Manager")
-                }
-            }
+            SystemToolsScreen("status")
         }
     }
     composable<InureManagerDest> {
-        val context = androidx.compose.ui.platform.LocalContext.current
         ToolScreen("Inure Manager", "inure_manager", navController, sharedTransitionScope, this@composable) {
-            androidx.compose.foundation.layout.Box(
-                modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
-                contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                androidx.compose.material3.Button(
-                    onClick = {
-                        try {
-                            val intent = android.content.Intent(context, app.simple.inure.activities.app.MainActivity::class.java)
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            // Handle fallback
-                        }
-                    }
-                ) {
-                    androidx.compose.material3.Text("Launch Inure Manager")
-                }
-            }
+            SystemToolsScreen("status")
         }
     }
 }
