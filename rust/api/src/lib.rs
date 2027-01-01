@@ -2,6 +2,10 @@
 //! Zero business logic lives in this crate; all functions forward to `sark_tools_core`.
 
 pub use sark_tools_core::features::{
+    ai_studio::{
+        expand_prompt_template, AiProviderDescriptor, GalleryItem, ProviderTier, StudioMode,
+        AI_PROVIDERS, PERCHANCE_SLUGS,
+    },
     algo::{
         aho_corasick_search, audit_password, calculate_bmr, calculate_discount,
         calculate_fuel_cost, calculate_ipv4_subnet, decode_jwt_parts, hmac_sha256_hex,
@@ -14,6 +18,11 @@ pub use sark_tools_core::features::{
     datetime::{add_days, days_between, CivilDate},
     dev_tools::{base64_decode, base64_encode, convert_base, sha256_hex, url_encode},
     favorites::ToolPinState,
+    phase_b::{
+        analyze_numeric_series, export_bookmarks_netscape_html, format_sql, lunar_phase,
+        search_bookmarks, BookmarkClass, BookmarkEntry, DataSummary, ImageAdjustments,
+        LunarPhaseInfo,
+    },
     text_tools::{from_roman, sort_and_dedupe_lines, text_stats, to_roman, TextStats},
     unit_converters::{convert_temperature, convert_unit, UnitCategory},
 };

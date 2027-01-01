@@ -47,6 +47,25 @@
 | `storage_analyzer` | Storage Analyzer | `com.toolbox`, `legacy/io` | ported (tools) | ported (tools) | ported (tools) | n/a(requires native OS APIs) | `summarize_directory_reads_current_dir` | SAF on Android (no `MANAGE_EXTERNAL_STORAGE`) |
 | `daily_tools_hub` | Daily Tools & Epic Web Hub | `legacy/DailyTools-main`, `legacy/epic-tools` | merged (tools) | merged (tools) | merged (tools) | limited(offline subset) | registry | Consolidated web/doc/notion/bookmarklets |
 
+## Phase B — Epic Toolbox & Bookmarks Manager
+
+| ID | Feature | Source(s) | Android | Windows | Linux | Web | Tests | Notes |
+|---|---|---|---|---|---|---|---|---|
+| `bookmarks_manager` | Bookmarks Manager (392 imported, T/E/B, Netscape HTML export) | `epic-bookmarx` | ported (tools) | ported (tools) | ported (tools) | ported (tools) | `bookmarks_search_and_export_netscape` | See `docs/BOOKMARK_ANALYSIS.md` |
+| `data_anomaly_stats` | Statistics & Z-Score Anomaly Detector | `epic-bookmarx` | ported (tools) | ported (tools) | ported (tools) | ported (tools) | `data_analysis_detects_outliers` | Mean, median, stddev, min/max, outliers |
+| `image_edit_lab` | Image Privacy / Edit Lab | `epic-bookmarx` | ported (tools) | ported (tools) | ported (tools) | ported (tools) | `image_adjustments_clamp_and_reset` | Brightness, contrast, saturation, hue, blur, reset |
+| `sql_formatter` | SQL / KQL Formatter | `epic-bookmarx` | ported (tools) | ported (tools) | ported (tools) | ported (tools) | `sql_formatter_uppercases_and_breaks_clauses` | Offline keyword & clause formatter |
+
+## Phase C — AI Studio & AI Hub
+
+| ID | Feature | Source(s) | Android | Windows | Linux | Web | Tests | Notes |
+|---|---|---|---|---|---|---|---|---|
+| `ai_studio` | AI Studio (Perchance, Pollinations, AI Horde, HF Spaces, TTS, LocalEngine) | Phase C | ported (tools) | ported (tools) | ported (tools) | limited(embedded/API only) | `provider_registry_enforces_safe_defaults` | Free defaults, `nsfw=false`, one-time consent |
+| `ai_hub_chat` | AI Hub (Persistent Chat Sessions & Split Panes) | Phase C | ported (tools) | ported (tools) | ported (tools) | limited(handoff only) | registry | Google sign-in handoff-only |
+| `ai_prompt_lab` | Prompt Lab (`{a|b|c}`, `{1-5}`, nesting, seeds) | Phase C | ported (tools) | ported (tools) | ported (tools) | ported (tools) | `prompt_lab_is_deterministic_and_handles_nesting_and_ranges` | Deterministic SplitMix64 PRNG |
+| `ai_gallery_export` | AI Unified Gallery & Export | Phase C | ported (tools) | ported (tools) | ported (tools) | ported (tools) | `provider_registry_enforces_safe_defaults` | `ai_generated_note` default true (toggleable) |
+| `ai_face_swap` | Face Swap (Spaces / Consent) | Phase C | ported (tools) | ported (tools) | ported (tools) | limited(external Space) | registry | One-time consent & strict safety filters |
+
 ## Sark System Tools (`sark.tools.sys`, zero network)
 
 | ID | Feature | Source(s) | Android | Windows | Linux | Web | Tests | Notes |
