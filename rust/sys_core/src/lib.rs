@@ -251,10 +251,48 @@ pub const SYS_TOOL_REGISTRY: &[ToolDescriptor] = &[
     },
 ];
 
+pub fn find_sys_tool(id: &str) -> Option<&'static ToolDescriptor> {
+    SYS_TOOL_REGISTRY.iter().find(|t| t.id == id)
+}
+
 pub fn sys_tools_for_platform(platform: Platform) -> Vec<&'static ToolDescriptor> {
     SYS_TOOL_REGISTRY
         .iter()
         .filter(|t| t.platforms.for_platform(platform).is_available())
+        .collect()
+}
+
+pub fn all_sys_categories() -> Vec<&'static str> {
+    let mut seen = std::collections::HashSet::new();
+    let mut cats = Vec::new();
+    for tool in SYS_TOOL_REGISTRY {
+        if seen.insert(tool.category) {
+            cats.push(tool.category);
+        }
+    }
+    cats
+}
+
+pub fn sys_tools_by_category(category: &str) -> Vec<&'static ToolDescriptor> {
+    SYS_TOOL_REGISTRY
+        .iter()
+        .filter(|t| t.category.eq_ignore_ascii_case(category.trim()))
+        .collect()
+}
+
+pub fn search_sys_tools(query: &str, locale: Locale) -> Vec<&'static ToolDescriptor> {
+    let q = query.trim().to_lowercase();
+    if q.is_empty() {
+        return SYS_TOOL_REGISTRY.iter().collect();
+    }
+    SYS_TOOL_REGISTRY
+        .iter()
+        .filter(|t| {
+            t.id.to_lowercase().contains(&q)
+                || t.category.to_lowercase().contains(&q)
+                || t.title(locale).to_lowercase().contains(&q)
+                || t.instructions(locale).to_lowercase().contains(&q)
+        })
         .collect()
 }
 
@@ -298,5 +336,21 @@ mod tests {
         }
         assert!(adb_activation_guide(Locale::En).contains("sark.tools.sys"));
         assert!(adb_activation_guide(Locale::Te).contains("sark.tools.sys"));
+    }
+
+    #[test]
+    fn sys_registry_helpers_find_filter_and_search() {
+        assert!(find_sys_tool("sys_permission_center").is_some());
+        assert!(find_sys_tool("nonexistent").is_none());
+        let cats = all_sys_categories();
+        assert!(cats.contains(&"SystemTools"));
+        assert!(!sys_tools_by_category("Device").is_empty());
+        assert!(search_sys_tools("logcat", Locale::En)
+            .iter()
+            .any(|t| t.id == "sys_logcat_viewer"));
+        assert_eq!(
+            search_sys_tools("", Locale::En).len(),
+            SYS_TOOL_REGISTRY.len()
+        );
     }
 }

@@ -30,7 +30,15 @@ def main() -> int:
     sys_ids = extract_tool_ids(ROOT / "rust/sys_core/src/lib.rs")
     features_md = (ROOT / "features.md").read_text(encoding="utf-8")
 
+    core_registry_text = (ROOT / "rust/core/src/registry/mod.rs").read_text(encoding="utf-8")
+    if 'category: "Converters"' in core_registry_text:
+        errors.append('rust/core/src/registry/mod.rs must use "UnitConverters" instead of orphaned "Converters"')
+
+    seen_ids: set[str] = set()
     for tid in core_ids + sys_ids:
+        if tid in seen_ids:
+            errors.append(f"Duplicate tool ID '{tid}' across core and sys_core registries")
+        seen_ids.add(tid)
         if f"`{tid}`" not in features_md and tid not in features_md:
             errors.append(f"Tool ID '{tid}' missing from features.md")
 
@@ -55,7 +63,8 @@ def main() -> int:
         errors.append("web-sys/vercel.json must enforce CSP connect-src 'none'")
 
     for gradle_rel in ("app/build.gradle.kts", "sys/build.gradle.kts"):
-        gradle = (ROOT / gradle_rel).read_text(encoding="utf-8")
+        gradle_path = ROOT / gradle_rel
+        gradle = gradle_path.read_text(encoding="utf-8")
         if '"arm64-v8a"' not in gradle:
             errors.append(f"{gradle_rel} missing arm64-v8a abiFilter")
         for forbidden_abi in ('"armeabi-v7a"', '"x86"', '"x86_64"'):
@@ -63,6 +72,10 @@ def main() -> int:
                 errors.append(f"{gradle_rel} includes forbidden ABI {forbidden_abi}")
         if 'listOf("en", "te")' not in gradle:
             errors.append(f"{gradle_rel} must restrict localeFilters to en and te")
+        if "isMinifyEnabled = true" in gradle and '"proguard-rules.pro"' in gradle:
+            proguard_path = gradle_path.parent / "proguard-rules.pro"
+            if not proguard_path.is_file():
+                errors.append(f"{gradle_rel} references missing {proguard_path.relative_to(ROOT)}")
 
     if errors:
         print("PARITY CHECK FAILED:", file=sys.stderr)

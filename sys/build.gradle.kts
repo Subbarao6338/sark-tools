@@ -3,12 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val githubRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 14
-val calculatedVersionCode = githubRunNumber
-val major = 0
-val minor = calculatedVersionCode / 10
-val patch = calculatedVersionCode % 10
-val calculatedVersionName = "$major.$minor.$patch"
+val calculatedVersionCode: Int by rootProject.extra
+val calculatedVersionName: String by rootProject.extra
 
 android {
     namespace = "sark.tools.sys"

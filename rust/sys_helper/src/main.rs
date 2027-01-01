@@ -27,9 +27,9 @@ fn main() {
                 std::process::exit(2);
             };
             match HelperOp::parse_allowlisted(requested) {
-                Ok(HelperOp::ReadSystemInfo)
-                | Ok(HelperOp::ReadMemoryInfo)
-                | Ok(HelperOp::ReadProcDiagnostics) => {
+                Ok(op @ (HelperOp::ReadSystemInfo
+                | HelperOp::ReadMemoryInfo
+                | HelperOp::ReadProcDiagnostics)) => {
                     match NativeSystemProvider.snapshot() {
                         Ok(snap) => {
                             let fmt_opt = |v: Option<u64>| {
@@ -37,7 +37,7 @@ fn main() {
                             };
                             println!(
                                 "{{\"op\":\"{}\",\"os\":\"{}\",\"arch\":\"{}\",\"kernel\":\"{}\",\"mem_total_kb\":{},\"mem_available_kb\":{},\"uptime_seconds\":{},\"open_fd_count\":{}}}",
-                                requested,
+                                op.name(),
                                 json_escape(&snap.os_name),
                                 json_escape(&snap.arch),
                                 json_escape(&snap.kernel_or_version),

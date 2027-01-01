@@ -1,7 +1,9 @@
 //! Canonical tool registry (single source of truth for Sark Tools across all 4 platforms).
 //! Includes reconciled utilities from `com.toolbox` and all 17 archived `legacy/` folders.
 
-use sark_tools_common::{AppFamily, Platform, PlatformMatrix, PlatformSupport, ToolDescriptor};
+use sark_tools_common::{
+    AppFamily, Locale, Platform, PlatformMatrix, PlatformSupport, ToolDescriptor,
+};
 
 const ALL: PlatformMatrix = PlatformMatrix::ALL_SUPPORTED;
 
@@ -244,7 +246,7 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
     },
     ToolDescriptor {
         id: "roman_numerals",
-        category: "Converters",
+        category: "UnitConverters",
         family: AppFamily::Tools,
         title_en: "Roman Numerals",
         title_te: "రోమన్ సంఖ్యలు",
@@ -621,13 +623,37 @@ pub fn tools_for_platform(platform: Platform) -> Vec<&'static ToolDescriptor> {
 }
 
 pub fn all_categories() -> Vec<&'static str> {
+    let mut seen = std::collections::HashSet::new();
     let mut cats = Vec::new();
     for tool in TOOL_REGISTRY {
-        if !cats.contains(&tool.category) {
+        if seen.insert(tool.category) {
             cats.push(tool.category);
         }
     }
     cats
+}
+
+pub fn tools_by_category(category: &str) -> Vec<&'static ToolDescriptor> {
+    TOOL_REGISTRY
+        .iter()
+        .filter(|t| t.category.eq_ignore_ascii_case(category.trim()))
+        .collect()
+}
+
+pub fn search_tools(query: &str, locale: Locale) -> Vec<&'static ToolDescriptor> {
+    let q = query.trim().to_lowercase();
+    if q.is_empty() {
+        return TOOL_REGISTRY.iter().collect();
+    }
+    TOOL_REGISTRY
+        .iter()
+        .filter(|t| {
+            t.id.to_lowercase().contains(&q)
+                || t.category.to_lowercase().contains(&q)
+                || t.title(locale).to_lowercase().contains(&q)
+                || t.instructions(locale).to_lowercase().contains(&q)
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -645,6 +671,19 @@ mod tests {
             assert!(!tool.instructions_te.is_empty());
             assert_eq!(tool.family, AppFamily::Tools);
         }
+    }
+
+    #[test]
+    fn categories_are_consolidated_and_searchable() {
+        let cats = all_categories();
+        assert!(!cats.contains(&"Converters"));
+        assert!(cats.contains(&"UnitConverters"));
+        let converters = tools_by_category("UnitConverters");
+        assert!(converters.iter().any(|t| t.id == "roman_numerals"));
+        assert!(converters.iter().any(|t| t.id == "unit_converter"));
+        let matches = search_tools("subnet", Locale::En);
+        assert!(matches.iter().any(|t| t.id == "subnet_calculator"));
+        assert_eq!(search_tools("   ", Locale::En).len(), TOOL_REGISTRY.len());
     }
 
     #[test]

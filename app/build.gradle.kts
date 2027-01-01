@@ -5,6 +5,9 @@ plugins {
 }
 
 fun getKeychainPassword(account: String, service: String): String {
+    if (!System.getProperty("os.name").contains("Mac", ignoreCase = true)) {
+        return ""
+    }
     return try {
         Runtime.getRuntime()
             .exec(arrayOf("security", "find-generic-password", "-a", account, "-s", service, "-w"))
@@ -14,12 +17,8 @@ fun getKeychainPassword(account: String, service: String): String {
     }
 }
 
-val githubRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 14
-val calculatedVersionCode = githubRunNumber
-val major = 0
-val minor = calculatedVersionCode / 10
-val patch = calculatedVersionCode % 10
-val calculatedVersionName = "$major.$minor.$patch"
+val calculatedVersionCode: Int by rootProject.extra
+val calculatedVersionName: String by rootProject.extra
 
 android {
     namespace = "com.toolbox"
@@ -54,7 +53,7 @@ android {
         val resolvedPassword = envPassword.ifEmpty { keychainPass.ifEmpty { fallbackPass } }
         val resolvedAlias = System.getenv("KEY_ALIAS") ?: "sarktools"
 
-        val sharedSigningConfig = create("shared") {
+        create("shared") {
             if (releaseKeystore.exists()) {
                 storeFile = releaseKeystore
                 storePassword = resolvedPassword
@@ -147,22 +146,4 @@ dependencies {
     implementation(libs.lottie.compose)
 
     testImplementation(libs.junit)
-}
-
-
-// Configure Kotlin and Java compilation to only compile the main com.toolbox source and tests
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    exclude { fileTreeElement ->
-        val path = fileTreeElement.file.invariantSeparatorsPath
-        val isExternal = (path.contains("/src/main/java/com/") || path.contains("/src/test/java/com/")) && !path.contains("/com/toolbox/")
-        isExternal
-    }
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    exclude { fileTreeElement ->
-        val path = fileTreeElement.file.invariantSeparatorsPath
-        val isExternal = (path.contains("/src/main/java/com/") || path.contains("/src/test/java/com/")) && !path.contains("/com/toolbox/")
-        isExternal
-    }
 }
