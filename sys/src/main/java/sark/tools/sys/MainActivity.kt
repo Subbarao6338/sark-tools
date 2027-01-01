@@ -153,6 +153,18 @@ private val ALL_SYS_TOOLS = listOf(
     SysToolItem("devpulse_multitouch", "Multi-Touch Test", "Interactive digitizer & simultaneous touch tracker", "Tests & Security", Icons.Filled.Tune),
     SysToolItem("devpulse_speaker_test", "Speaker Tone Test", "Sine-wave generator (440 / 1000 / 2500 Hz)", "Tests & Security", Icons.Filled.MonitorHeart),
     SysToolItem("devpulse_sensor_check", "Live Sensor Check", "Real-time accelerometer & gyroscope stream check", "Tests & Security", Icons.Filled.Sensors),
+    SysToolItem("devpulse_biometric_test", "Biometric Test", "Fingerprint, face & iris hardware readiness check", "Tests & Security", Icons.Filled.Security),
+    SysToolItem("devpulse_charging_test", "Charging & Power Test", "Live mA current, mV voltage, wattage & source", "Tests & Security", Icons.Filled.BatteryChargingFull),
+    SysToolItem("devpulse_compass", "Digital Compass", "Live magnetic azimuth dial & cardinal direction", "Tests & Security", Icons.Filled.Tune),
+    SysToolItem("devpulse_connectivity", "Connectivity Caps", "Wi-Fi Direct, BLE, NFC, USB OTG & UWB summary", "Tests & Security", Icons.Filled.Wifi),
+    SysToolItem("devpulse_earpiece_test", "Earpiece Speaker Test", "600 Hz voice-call routing chime test", "Tests & Security", Icons.Filled.MonitorHeart),
+    SysToolItem("devpulse_flashlight_test", "Flashlight Test", "Camera2 torch toggle & hardware ID status", "Tests & Security", Icons.Filled.Build),
+    SysToolItem("devpulse_gps_test", "GPS / GNSS Test", "Hardware feature & location provider status", "Tests & Security", Icons.Filled.Sensors),
+    SysToolItem("devpulse_light_sensor", "Ambient Light Test", "Live lux meter & environment classification", "Tests & Security", Icons.Filled.Sensors),
+    SysToolItem("devpulse_proximity_test", "Proximity Sensor Test", "Live NEAR / FAR distance & max range readout", "Tests & Security", Icons.Filled.Sensors),
+    SysToolItem("devpulse_accel_test", "Accelerometer Test", "3-axis m/s² values, G-force & pitch estimate", "Tests & Security", Icons.Filled.Speed),
+    SysToolItem("devpulse_volume_test", "Volume Button Test", "Physical Volume Up / Down key event counter", "Tests & Security", Icons.Filled.Tune),
+    SysToolItem("devpulse_speed_test", "Network Speed Test", "HTTP latency & connectivity reachability check", "Network & Connectivity", Icons.Filled.Speed),
     SysToolItem("devpulse_permissions", "Permissions Auditor", "Audit runtime, special & zero-internet policy status", "Tests & Security", Icons.Filled.Security),
     SysToolItem("devpulse_root", "Root Checker", "SU binary & build tags inspection", "Tests & Security", Icons.Filled.Security),
     SysToolItem("devpulse_integrity", "Play Integrity", "Local device integrity checks", "Tests & Security", Icons.Filled.VerifiedUser),
@@ -385,6 +397,18 @@ private fun RenderSystemTool(
         "devpulse_multitouch" -> DevPulseInteractiveTestsScreen("touch")
         "devpulse_speaker_test" -> DevPulseInteractiveTestsScreen("audio")
         "devpulse_sensor_check" -> DevPulseInteractiveTestsScreen("sensors")
+        "devpulse_biometric_test" -> sark.tools.sys.devpulse.DevPulseBiometricTestScreen()
+        "devpulse_charging_test" -> sark.tools.sys.devpulse.DevPulseChargingTestScreen()
+        "devpulse_compass" -> sark.tools.sys.devpulse.DevPulseCompassScreen()
+        "devpulse_connectivity" -> sark.tools.sys.devpulse.DevPulseConnectivityScreen()
+        "devpulse_earpiece_test" -> sark.tools.sys.devpulse.DevPulseEarSpeakerTestScreen()
+        "devpulse_flashlight_test" -> sark.tools.sys.devpulse.DevPulseFlashlightTestScreen()
+        "devpulse_gps_test" -> sark.tools.sys.devpulse.DevPulseGpsTestScreen()
+        "devpulse_light_sensor" -> sark.tools.sys.devpulse.DevPulseLightSensorTestScreen()
+        "devpulse_proximity_test" -> sark.tools.sys.devpulse.DevPulseProximityTestScreen()
+        "devpulse_accel_test" -> sark.tools.sys.devpulse.DevPulseAccelerometerTestScreen()
+        "devpulse_volume_test" -> sark.tools.sys.devpulse.DevPulseVolumeButtonTestScreen()
+        "devpulse_speed_test" -> sark.tools.sys.devpulse.DevPulseSpeedTestScreen()
         "devpulse_battery" -> DevPulseBatteryScreen()
         "devpulse_cpu" -> DevPulseCpuScreen()
         "devpulse_memory" -> DevPulseMemoryScreen()
