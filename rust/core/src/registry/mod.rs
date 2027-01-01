@@ -1,4 +1,5 @@
-//! Canonical Phase A tool registry (single source of truth for features and platform matrix).
+//! Canonical tool registry (single source of truth for Sark Tools across all 4 platforms).
+//! Includes reconciled utilities from `com.toolbox` and all 17 archived `legacy/` folders.
 
 use sark_tools_common::{AppFamily, Platform, PlatformMatrix, PlatformSupport, ToolDescriptor};
 
@@ -11,6 +12,13 @@ const ANDROID_HARDWARE_WEB_NA: PlatformMatrix = PlatformMatrix {
     web: PlatformSupport::NotApplicable("browser lacks raw hardware access"),
 };
 
+const ANDROID_TILE_LIMITED: PlatformMatrix = PlatformMatrix {
+    android: PlatformSupport::Supported,
+    windows: PlatformSupport::Limited("desktop launcher/pin equivalent"),
+    linux: PlatformSupport::Limited("desktop launcher/pin equivalent"),
+    web: PlatformSupport::NotApplicable("OS Quick Settings Tile only"),
+};
+
 const NATIVE_ONLY: PlatformMatrix = PlatformMatrix {
     android: PlatformSupport::Supported,
     windows: PlatformSupport::Supported,
@@ -18,8 +26,16 @@ const NATIVE_ONLY: PlatformMatrix = PlatformMatrix {
     web: PlatformSupport::NotApplicable("requires native OS APIs"),
 };
 
-/// Canonical Phase A registry entries for Sark Tools.
+const WEB_LIMITED_OFFLINE: PlatformMatrix = PlatformMatrix {
+    android: PlatformSupport::Supported,
+    windows: PlatformSupport::Supported,
+    linux: PlatformSupport::Supported,
+    web: PlatformSupport::Limited("browser sandbox / offline subset"),
+};
+
+/// Canonical registry entries for Sark Tools (`app.sark.tools`).
 pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
+    // --- Unit Converters & Measurement ---
     ToolDescriptor {
         id: "unit_converter",
         category: "UnitConverters",
@@ -57,6 +73,19 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         supports_home_shortcut: true,
     },
     ToolDescriptor {
+        id: "currency_converter",
+        category: "UnitConverters",
+        family: AppFamily::Tools,
+        title_en: "Currency Converter",
+        title_te: "కరెన్సీ కన్వర్టర్",
+        instructions_en: "Convert currencies using saved rates offline or refresh when online.",
+        instructions_te: "సేవ్ చేసిన రేట్లతో ఆఫ్‌లైన్‌లో కరెన్సీలను మార్చండి.",
+        platforms: WEB_LIMITED_OFFLINE,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    // --- Calculators & Finance / Health (com.toolbox, omni-toolbox, epic-tools) ---
+    ToolDescriptor {
         id: "emi_calculator",
         category: "Calculators",
         family: AppFamily::Tools,
@@ -81,6 +110,30 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         supports_home_shortcut: true,
     },
     ToolDescriptor {
+        id: "discount_calculator",
+        category: "Calculators",
+        family: AppFamily::Tools,
+        title_en: "Discount Calculator",
+        title_te: "తగ్గింపు క్యాలిక్యులేటర్",
+        instructions_en: "Enter original price and discount percentage to compute savings and final price.",
+        instructions_te: "ఆదా మరియు తుది ధరను కనుగొనడానికి ధర మరియు తగ్గింపు శాతాన్ని నమోదు చేయండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "fuel_cost_calculator",
+        category: "Calculators",
+        family: AppFamily::Tools,
+        title_en: "Fuel Cost Calculator",
+        title_te: "ఇంధన ఖర్చు క్యాలిక్యులేటర్",
+        instructions_en: "Enter distance (km), vehicle mileage (km/L), and fuel price per liter.",
+        instructions_te: "దూరం (కి.మీ.), మైలేజీ మరియు లీటర్ ధరను నమోదు చేయండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
         id: "bmi_calculator",
         category: "HealthFitness",
         family: AppFamily::Tools,
@@ -88,6 +141,18 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         title_te: "BMI క్యాలిక్యులేటర్",
         instructions_en: "Enter weight in kilograms and height in centimeters to calculate BMI.",
         instructions_te: "BMI లెక్కించడానికి బరువు (కిలోలు) మరియు ఎత్తు (సెం.మీ.) నమోదు చేయండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "bmr_calculator",
+        category: "HealthFitness",
+        family: AppFamily::Tools,
+        title_en: "BMR & Calorie Calculator",
+        title_te: "BMR & కేలరీ క్యాలిక్యులేటర్",
+        instructions_en: "Compute Basal Metabolic Rate using the Mifflin-St Jeor equation.",
+        instructions_te: "మిఫ్లిన్-సెయింట్ జియోర్ సూత్రంతో BMR ను లెక్కించండి.",
         platforms: ALL,
         supports_quick_tile: false,
         supports_home_shortcut: true,
@@ -104,6 +169,7 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         supports_quick_tile: false,
         supports_home_shortcut: true,
     },
+    // --- Text, Data, CSV, SVG & Algorithms (algo, csv, svg, epic-tools) ---
     ToolDescriptor {
         id: "text_stats",
         category: "EverydayTools",
@@ -129,6 +195,54 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         supports_home_shortcut: true,
     },
     ToolDescriptor {
+        id: "multi_pattern_search",
+        category: "DevTools",
+        family: AppFamily::Tools,
+        title_en: "Multi-Pattern Search (Aho-Corasick)",
+        title_te: "మల్టీ-ప్యాటర్న్ సెర్చ్",
+        instructions_en: "Search text for multiple keywords simultaneously using the Aho-Corasick automaton.",
+        instructions_te: "అహో-కోరాసిక్ అల్గారిథమ్‌తో ఒకేసారి అనేక పదాలను వెతకండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "csv_writer",
+        category: "DataLab",
+        family: AppFamily::Tools,
+        title_en: "CSV Exporter & JSON/CSV",
+        title_te: "CSV ఎక్స్‌పోర్టర్ & JSON/CSV",
+        instructions_en: "Convert tabular rows or JSON arrays into RFC 4180 escaped CSV offline.",
+        instructions_te: "టేబుల్ డేటాను సురక్షితమైన RFC 4180 CSV గా మార్చండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "markdown_table",
+        category: "DocTools",
+        family: AppFamily::Tools,
+        title_en: "Markdown Table Generator",
+        title_te: "మార్క్‌డౌన్ టేబుల్ జనరేటర్",
+        instructions_en: "Build clean GitHub-Flavored Markdown tables from headers and rows.",
+        instructions_te: "హెడర్లు మరియు అడ్డు వరుసల నుండి మార్క్‌డౌన్ టేబుల్ తయారు చేయండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "svg_inspector",
+        category: "ImageTools",
+        family: AppFamily::Tools,
+        title_en: "SVG Inspector & Parser",
+        title_te: "SVG ఇన్‌స్పెక్టర్",
+        instructions_en: "Parse SVG XML to validate root tags and extract width, height, and viewBox.",
+        instructions_te: "SVG ఫైల్‌లోని width, height మరియు viewBox వివరాలను తనిఖీ చేయండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
         id: "roman_numerals",
         category: "Converters",
         family: AppFamily::Tools,
@@ -140,6 +254,7 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         supports_quick_tile: false,
         supports_home_shortcut: true,
     },
+    // --- Dev, Network, Security & Programming Tools (epic-tools, com.toolbox) ---
     ToolDescriptor {
         id: "base64",
         category: "DevTools",
@@ -160,6 +275,42 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         title_te: "URL ఎన్‌కోడర్",
         instructions_en: "Percent-encode reserved URL characters safely according to RFC 3986.",
         instructions_te: "RFC 3986 ప్రకారం URL అక్షరాలను సురక్షితంగా ఎన్‌కోడ్ చేయండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "jwt_debugger",
+        category: "DevTools",
+        family: AppFamily::Tools,
+        title_en: "JWT Decoder",
+        title_te: "JWT డీకోడర్",
+        instructions_en: "Decode Base64URL JWT header and payload segments locally with zero network transmission.",
+        instructions_te: "నెట్‌వర్క్ లేకుండా JWT హెడర్ మరియు పేలోడ్‌ను డీకోడ్ చేయండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "cron_parser",
+        category: "DevTools",
+        family: AppFamily::Tools,
+        title_en: "Cron Expression Validator",
+        title_te: "క్రాన్ ఎక్స్‌ప్రెషన్ వాలిడేటర్",
+        instructions_en: "Validate 5-field cron schedules (minute, hour, day, month, weekday).",
+        instructions_te: "5-ఫీల్డ్ క్రాన్ షెడ్యూల్‌ను తనిఖీ చేయండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "subnet_calculator",
+        category: "NetworkTools",
+        family: AppFamily::Tools,
+        title_en: "IPv4 Subnet / CIDR Calculator",
+        title_te: "IPv4 సబ్‌నెట్ క్యాలిక్యులేటర్",
+        instructions_en: "Compute network, broadcast, netmask, host range, and usable count from CIDR.",
+        instructions_te: "CIDR నుండి నెట్‌వర్క్, బ్రాడ్‌కాస్ట్ మరియు హోస్ట్ పరిధిని కనుగొనండి.",
         platforms: ALL,
         supports_quick_tile: false,
         supports_home_shortcut: true,
@@ -189,6 +340,31 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         supports_home_shortcut: true,
     },
     ToolDescriptor {
+        id: "hmac_sha256",
+        category: "SecurityPrivacy",
+        family: AppFamily::Tools,
+        title_en: "HMAC-SHA256 Signer",
+        title_te: "HMAC-SHA256 సైనర్",
+        instructions_en: "Compute RFC 2104 HMAC-SHA256 message authentication codes offline.",
+        instructions_te: "ఆఫ్‌లైన్‌లో HMAC-SHA256 కోడ్‌లను లెక్కించండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "password_audit",
+        category: "SecurityPrivacy",
+        family: AppFamily::Tools,
+        title_en: "Password Entropy Audit",
+        title_te: "పాస్‌వర్డ్ బలం తనిఖీ",
+        instructions_en: "Estimate password entropy in bits locally without storing or sending the input.",
+        instructions_te: "ఇన్‌పుట్ సేవ్ చేయకుండా పాస్‌వర్డ్ ఎంట్రోపీని లెక్కించండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    // --- Date & Time ---
+    ToolDescriptor {
         id: "date_calculator",
         category: "DateTime",
         family: AppFamily::Tools,
@@ -200,6 +376,19 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         supports_quick_tile: false,
         supports_home_shortcut: true,
     },
+    ToolDescriptor {
+        id: "pomodoro_timer",
+        category: "DateTime",
+        family: AppFamily::Tools,
+        title_en: "Pomodoro & Focus Timer",
+        title_te: "పోమోడోరో ఫోకస్ టైమర్",
+        instructions_en: "Structured focus and break intervals with optional notifications.",
+        instructions_te: "నోటిఫికేషన్లతో ఫోకస్ మరియు విరామ టైమర్.",
+        platforms: ALL,
+        supports_quick_tile: true,
+        supports_home_shortcut: true,
+    },
+    // --- Audio, Astronomy, Everyday & Quick Tiles (omni-toolbox, toolkit, gsl, essentials) ---
     ToolDescriptor {
         id: "flashlight",
         category: "EverydayTools",
@@ -225,6 +414,66 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         supports_home_shortcut: true,
     },
     ToolDescriptor {
+        id: "white_noise_binaural",
+        category: "AudioTools",
+        family: AppFamily::Tools,
+        title_en: "White Noise & Binaural Beats",
+        title_te: "వైట్ నాయిస్ & బైనారల్ బీట్స్",
+        instructions_en: "Play synthesized ambient noise and focus audio loops offline.",
+        instructions_te: "ఆఫ్‌లైన్‌లో ప్రశాంతమైన ఆడియో లూప్‌లను ప్లే చేయండి.",
+        platforms: ALL,
+        supports_quick_tile: true,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "metronome",
+        category: "AudioTools",
+        family: AppFamily::Tools,
+        title_en: "Metronome & Pitch Tuner",
+        title_te: "మెట్రోనోమ్ & ట్యూనర్",
+        instructions_en: "Keep steady BPM tempo or tune instruments using microphone input.",
+        instructions_te: "స్థిరమైన టెంపోను ఉంచండి లేదా వాయిద్యాలను ట్యూన్ చేయండి.",
+        platforms: WEB_LIMITED_OFFLINE,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "moon_phase_panchangam",
+        category: "Education",
+        family: AppFamily::Tools,
+        title_en: "Moon Phase & Panchangam",
+        title_te: "చంద్ర దశ & పంచాంగం",
+        instructions_en: "View lunar illumination phases and basic panchangam calculations offline.",
+        instructions_te: "చంద్ర దశలు మరియు ప్రాథమిక పంచాంగం గణనలను చూడండి.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "quick_tiles_suite",
+        category: "AppTools",
+        family: AppFamily::Tools,
+        title_en: "Quick Settings Tiles Suite",
+        title_te: "క్విక్ సెట్టింగ్స్ టైల్స్",
+        instructions_en: "Pin Caffeine, Coin Flip, Dice Roll, Counter, Breathing, Compass, Level, and Lux Meter tiles.",
+        instructions_te: "కఫైన్, కాయిన్ ఫ్లిప్, డైస్ రోల్, కౌంటర్ మరియు సెన్సార్ టైల్స్‌ను పిన్ చేయండి.",
+        platforms: ANDROID_TILE_LIMITED,
+        supports_quick_tile: true,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "translation_overlay",
+        category: "Utilities",
+        family: AppFamily::Tools,
+        title_en: "In-App Translation Helper",
+        title_te: "యాప్ అనువాద సహాయకుడు",
+        instructions_en: "Offline English and Telugu UI translation support across tools.",
+        instructions_te: "అన్ని టూల్స్‌లో ఇంగ్లీష్ మరియు తెలుగు అనువాద మద్దతు.",
+        platforms: ALL,
+        supports_quick_tile: false,
+        supports_home_shortcut: false,
+    },
+    ToolDescriptor {
         id: "storage_analyzer",
         category: "FilesTools",
         family: AppFamily::Tools,
@@ -233,6 +482,18 @@ pub const TOOL_REGISTRY: &[ToolDescriptor] = &[
         instructions_en: "Select a folder via the system picker to inspect file sizes and types.",
         instructions_te: "ఫైల్ పరిమాణాలను చూడటానికి సిస్టమ్ పికర్ ద్వారా ఫోల్డర్ ఎంచుకోండి.",
         platforms: NATIVE_ONLY,
+        supports_quick_tile: false,
+        supports_home_shortcut: true,
+    },
+    ToolDescriptor {
+        id: "daily_tools_hub",
+        category: "WebTools",
+        family: AppFamily::Tools,
+        title_en: "Daily Tools & Epic Web Hub",
+        title_te: "డైలీ టూల్స్ & వెబ్ హబ్",
+        instructions_en: "Access consolidated web/doc/notion/bookmarklet helpers from DailyTools and epic-tools.",
+        instructions_te: "DailyTools మరియు epic-tools నుండి ఏకీకృత వెబ్/డాక్ టూల్స్‌ను ఉపయోగించండి.",
+        platforms: WEB_LIMITED_OFFLINE,
         supports_quick_tile: false,
         supports_home_shortcut: true,
     },
@@ -279,7 +540,8 @@ mod tests {
     #[test]
     fn web_excludes_native_only_and_hardware_tools() {
         let web_tools = tools_for_platform(Platform::Web);
-        assert!(web_tools.iter().any(|t| t.id == "unit_converter"));
+        assert!(web_tools.iter().any(|t| t.id == "multi_pattern_search"));
+        assert!(web_tools.iter().any(|t| t.id == "subnet_calculator"));
         assert!(!web_tools.iter().any(|t| t.id == "storage_analyzer"));
         assert!(!web_tools.iter().any(|t| t.id == "flashlight"));
     }

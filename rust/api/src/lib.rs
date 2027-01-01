@@ -2,7 +2,15 @@
 //! Zero business logic lives in this crate; all functions forward to `sark_tools_core`.
 
 pub use sark_tools_core::features::{
-    calculators::{calculate_bmi, calculate_compound_interest, calculate_emi, solve_quadratic, EmiResult},
+    algo::{
+        aho_corasick_search, audit_password, calculate_bmr, calculate_discount,
+        calculate_fuel_cost, calculate_ipv4_subnet, decode_jwt_parts, hmac_sha256_hex,
+        parse_svg_info, render_markdown_table, validate_cron, write_csv, DecodedJwt,
+        PatternMatch, SubnetInfo, SvgInfo,
+    },
+    calculators::{
+        calculate_bmi, calculate_compound_interest, calculate_emi, solve_quadratic, EmiResult,
+    },
     datetime::{add_days, days_between, CivilDate},
     dev_tools::{base64_decode, base64_encode, convert_base, sha256_hex, url_encode},
     favorites::ToolPinState,

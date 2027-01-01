@@ -1,3 +1,4 @@
+pub mod algo;
 pub mod calculators;
 pub mod datetime;
 pub mod dev_tools;

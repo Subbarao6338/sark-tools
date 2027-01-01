@@ -27,23 +27,24 @@ fn main() {
                 std::process::exit(2);
             };
             match HelperOp::parse_allowlisted(requested) {
-                Ok(HelperOp::ReadSystemInfo) | Ok(HelperOp::ReadMemoryInfo) => {
+                Ok(HelperOp::ReadSystemInfo)
+                | Ok(HelperOp::ReadMemoryInfo)
+                | Ok(HelperOp::ReadProcDiagnostics) => {
                     match NativeSystemProvider.snapshot() {
                         Ok(snap) => {
-                            let total = snap
-                                .memory_total_kb
-                                .map_or_else(|| "null".to_string(), |v| v.to_string());
-                            let avail = snap
-                                .memory_available_kb
-                                .map_or_else(|| "null".to_string(), |v| v.to_string());
+                            let fmt_opt = |v: Option<u64>| {
+                                v.map_or_else(|| "null".to_string(), |n| n.to_string())
+                            };
                             println!(
-                                "{{\"op\":\"{}\",\"os\":\"{}\",\"arch\":\"{}\",\"kernel\":\"{}\",\"mem_total_kb\":{},\"mem_available_kb\":{}}}",
+                                "{{\"op\":\"{}\",\"os\":\"{}\",\"arch\":\"{}\",\"kernel\":\"{}\",\"mem_total_kb\":{},\"mem_available_kb\":{},\"uptime_seconds\":{},\"open_fd_count\":{}}}",
                                 requested,
                                 json_escape(&snap.os_name),
                                 json_escape(&snap.arch),
                                 json_escape(&snap.kernel_or_version),
-                                total,
-                                avail
+                                fmt_opt(snap.memory_total_kb),
+                                fmt_opt(snap.memory_available_kb),
+                                fmt_opt(snap.uptime_seconds),
+                                fmt_opt(snap.open_fd_count)
                             );
                         }
                         Err(err) => {
@@ -53,7 +54,10 @@ fn main() {
                     }
                 }
                 Ok(HelperOp::AuditHelperConfig) => {
-                    println!("{{\"op\":\"audit_helper_config\",\"shell_exec\":false,\"network\":false,\"allowlist_count\":{}}}", HelperOp::ALL.len());
+                    println!(
+                        "{{\"op\":\"audit_helper_config\",\"shell_exec\":false,\"network\":false,\"allowlist_count\":{}}}",
+                        HelperOp::ALL.len()
+                    );
                 }
                 Ok(HelperOp::ListPermissionStates) => {
                     println!("{{\"op\":\"list_permission_states\",\"tier\":1,\"status\":\"ready\"}}");
