@@ -713,33 +713,38 @@ private data class NetworkSnapshot(
 )
 
 private fun gatherNetworkInfo(context: Context): NetworkSnapshot {
-    val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    val active = cm.activeNetwork
-    val caps = active?.let { cm.getNetworkCapabilities(it) }
-    val transport = when {
-        caps == null -> "Offline / None"
-        caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-        caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Cellular"
-        caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-        caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
-        caps.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "Bluetooth"
-        else -> "Other"
-    }
-    val summary = buildList {
-        add("Transport" to transport)
-        add("Validated" to (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)?.toString() ?: "false"))
-        add("Unmetered" to (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)?.toString() ?: "false"))
-        if (caps != null) {
-            add("Est. Down" to "${caps.linkDownstreamBandwidthKbps / 1000} Mbps")
-            add("Est. Up" to "${caps.linkUpstreamBandwidthKbps / 1000} Mbps")
+    val summary = runCatching {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return@runCatching listOf("Transport" to "Unavailable")
+        val active = cm.activeNetwork
+        val caps = active?.let { cm.getNetworkCapabilities(it) }
+        val transport = when {
+            caps == null -> "Offline / None"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Cellular"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "Bluetooth"
+            else -> "Other"
         }
+        buildList {
+            add("Transport" to transport)
+            add("Validated" to (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)?.toString() ?: "false"))
+            add("Unmetered" to (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)?.toString() ?: "false"))
+            if (caps != null) {
+                add("Est. Down" to "${caps.linkDownstreamBandwidthKbps / 1000} Mbps")
+                add("Est. Up" to "${caps.linkUpstreamBandwidthKbps / 1000} Mbps")
+            }
+        }
+    }.getOrElse { err ->
+        listOf("Status" to "Unavailable (${err.javaClass.simpleName})")
     }
     val ifaces = runCatching {
-        NetworkInterface.getNetworkInterfaces().toList().flatMap { ni ->
-            ni.inetAddresses.toList()
+        NetworkInterface.getNetworkInterfaces()?.toList()?.flatMap { ni ->
+            ni.inetAddresses?.toList().orEmpty()
                 .filter { !it.isLoopbackAddress && it is Inet4Address }
                 .map { ni.name to (it.hostAddress ?: "") }
-        }
+        }.orEmpty()
     }.getOrDefault(emptyList())
     return NetworkSnapshot(summary, ifaces)
 }

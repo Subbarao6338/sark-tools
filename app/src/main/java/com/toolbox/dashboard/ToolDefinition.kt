@@ -2284,22 +2284,6 @@ val allTools = listOf(
     // AppTools (4 tools)
     // =========================================
     ToolDefinition(
-        id = "widgets_manager",
-        name = "Widgets",
-        icon = Icons.Default.Widgets,
-        category = ToolCategory.AppTools,
-        description = "Browse, customize, configure, and pin 10+ precision interactive widgets directly to your Android Home Screen.",
-        searchKeywords = listOf("widget", "widgets", "creator", "manager", "pin", "glance", "home screen"),
-    ),
-    ToolDefinition(
-        id = "quick_tiles_manager",
-        name = "Quick Tiles",
-        icon = Icons.Default.DashboardCustomize,
-        category = ToolCategory.AppTools,
-        description = "Configure, test, and request system addition for 25+ Quick Settings tiles in your Android notification shade.",
-        searchKeywords = listOf("quick tile", "tiles", "quick settings", "shade", "status bar", "creator", "manager"),
-    ),
-    ToolDefinition(
         id = "shortcuts_manager",
         name = "Shortcuts",
         icon = Icons.Default.TouchApp,

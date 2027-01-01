@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer hardware chip pins -->
+    <path
+        android:fillColor="#00B4D8"
+        android:pathData="M42,24h4v8h-4z M52,24h4v8h-4z M62,24h4v8h-4z
+                          M42,76h4v8h-4z M52,76h4v8h-4z M62,76h4v8h-4z
+                          M24,42h8v4h-8z M24,52h8v4h-8z M24,62h8v4h-8z
+                          M76,42h8v4h-8z M76,52h8v4h-8z M76,62h8v4h-8z" />
+    <!-- Outer beveled System Shield / SoC frame -->
+    <path
+        android:fillColor="#00D2A0"
+        android:pathData="M34,30 L74,30 C76.2,30 78,31.8 78,34 L78,74 C78,76.2 76.2,78 74,78 L34,78 C31.8,78 30,76.2 30,74 L30,34 C30,31.8 31.8,30 34,30 Z" />
+    <!-- Inner dark die cavity -->
+    <path
+        android:fillColor="#07223B"
+        android:pathData="M38,35 L70,35 C71.7,35 73,36.3 73,38 L73,70 C73,71.7 71.7,73 70,73 L38,73 C36.3,73 35,71.7 35,70 L35,38 C35,36.3 36.3,35 38,35 Z" />
+    <!-- Live DevPulse heartbeat / telemetry waveform -->
+    <path
+        android:pathData="M37,55 L44,55 L48,43 L54,66 L59,49 L63,55 L71,55"
+        android:strokeWidth="4.2"
+        android:strokeColor="#FFD166"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Status dot accent -->
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M67,41 A2.5,2.5 0 1,0 67,46 A2.5,2.5 0 1,0 67,41 Z" />
+</vector>

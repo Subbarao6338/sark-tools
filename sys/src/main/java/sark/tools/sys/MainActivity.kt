@@ -1,6 +1,7 @@
 package sark.tools.sys
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -20,24 +21,29 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Shortcut
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.DashboardCustomize
+import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.PermDeviceInformation
 import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SecurityUpdateGood
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shortcut
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -46,6 +52,8 @@ import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,10 +64,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,19 +92,29 @@ import sark.tools.sys.devpulse.DevPulseAppAnalyzerScreen
 import sark.tools.sys.devpulse.DevPulseBatteryScreen
 import sark.tools.sys.devpulse.DevPulseCameraScreen
 import sark.tools.sys.devpulse.DevPulseCpuScreen
+import sark.tools.sys.devpulse.DevPulseDashboardScreen
+import sark.tools.sys.devpulse.DevPulseDataUsageScreen
+import sark.tools.sys.devpulse.DevPulseDeviceScreen
 import sark.tools.sys.devpulse.DevPulseDisplayScreen
+import sark.tools.sys.devpulse.DevPulseExportScreen
 import sark.tools.sys.devpulse.DevPulseFloatingMonitorScreen
 import sark.tools.sys.devpulse.DevPulseHardwareTestsScreen
 import sark.tools.sys.devpulse.DevPulseIntegrityScreen
+import sark.tools.sys.devpulse.DevPulseInteractiveTestsScreen
 import sark.tools.sys.devpulse.DevPulseMainScreen
 import sark.tools.sys.devpulse.DevPulseMemoryScreen
 import sark.tools.sys.devpulse.DevPulseNetworkScreen
+import sark.tools.sys.devpulse.DevPulsePermissionsScreen
 import sark.tools.sys.devpulse.DevPulseRootCheckerScreen
 import sark.tools.sys.devpulse.DevPulseScreenTimeScreen
 import sark.tools.sys.devpulse.DevPulseSensorsScreen
+import sark.tools.sys.devpulse.DevPulseSystemScreen
 import sark.tools.sys.devpulse.DevPulseThermalScreen
+import sark.tools.sys.devpulse.DevPulseWifiAnalyzerScreen
 import sark.tools.sys.systemtools.SystemToolsScreen
+import sark.tools.sys.tiles.QuickTilesManagementScreen
 import sark.tools.sys.ui.copyToClipboard
+import sark.tools.sys.widgets.WidgetsManagementScreen
 
 private data class SysToolItem(
     val id: String,
@@ -105,58 +125,101 @@ private data class SysToolItem(
 )
 
 private val ALL_SYS_TOOLS = listOf(
-    // Device Diagnostics (DevPulse)
-    SysToolItem("devpulse_main", "DevPulse Suite", "Full hardware & system diagnostics hub", "Device Diagnostics", Icons.Filled.MonitorHeart),
-    SysToolItem("devpulse_battery", "Battery Telemetry", "Health, voltage, temperature & charge state", "Device Diagnostics", Icons.Filled.BatteryChargingFull),
-    SysToolItem("devpulse_cpu", "CPU Monitor", "Cores, frequencies & live load", "Device Diagnostics", Icons.Filled.Speed),
-    SysToolItem("devpulse_memory", "Memory & Storage", "RAM & internal storage breakdown", "Device Diagnostics", Icons.Filled.Memory),
-    SysToolItem("devpulse_display", "Display Specs", "Resolution, DPI, refresh rate & HDR", "Device Diagnostics", Icons.Filled.PhoneAndroid),
-    SysToolItem("devpulse_network", "Network Telemetry", "Interfaces, IP & link capabilities", "Device Diagnostics", Icons.Filled.NetworkCheck),
-    SysToolItem("devpulse_thermal", "Thermal Monitor", "Thermal zones & throttling status", "Device Diagnostics", Icons.Filled.Thermostat),
-    SysToolItem("devpulse_sensors", "Sensors Diagnostic", "Live hardware sensor inventory", "Device Diagnostics", Icons.Filled.Sensors),
-    SysToolItem("devpulse_camera", "Camera Specs", "Camera2 sensors, focal lengths & hardware level", "Device Diagnostics", Icons.Filled.CameraAlt),
-    SysToolItem("devpulse_tests", "Hardware Tests", "Vibration, audio, flashlight & sensor checks", "Device Diagnostics", Icons.Filled.Build),
-    SysToolItem("devpulse_root", "Root Checker", "SU binary & build tags inspection", "Device Diagnostics", Icons.Filled.Security),
-    SysToolItem("devpulse_integrity", "Play Integrity", "Local device integrity checks", "Device Diagnostics", Icons.Filled.VerifiedUser),
-    SysToolItem("devpulse_app_analyzer", "App Analyzer", "Installed package permissions & SDK summary", "Device Diagnostics", Icons.Filled.Apps),
-    SysToolItem("devpulse_screen_time", "Screen Time Stats", "UsageStats app activity breakdown", "Device Diagnostics", Icons.Filled.Timer),
-    SysToolItem("devpulse_floating_monitors", "Floating Monitors", "Overlay monitor configuration", "Device Diagnostics", Icons.Filled.Storage),
+    // DevPulse Deep Overview & System Info
+    SysToolItem("devpulse_dashboard", "Executive Dashboard", "Live battery, RAM, storage, uptime & quick jump", "DevPulse Overview", Icons.Filled.Dashboard),
+    SysToolItem("devpulse_main", "DevPulse Suite Hub", "Unified hardware & telemetry launcher", "DevPulse Overview", Icons.Filled.MonitorHeart),
+    SysToolItem("devpulse_device", "Device Profile", "Model, SoC, board, ABIs, bootloader & fingerprint", "DevPulse Overview", Icons.Filled.PhoneAndroid),
+    SysToolItem("devpulse_system", "OS & Kernel Inspector", "Android version, security patch, kernel, heap & Treble", "DevPulse Overview", Icons.Filled.Info),
+    SysToolItem("devpulse_export", "Export Diagnostic Report", "Generate & share TXT or JSON hardware report", "DevPulse Overview", Icons.Filled.Share),
+
+    // Live Hardware & Telemetry
+    SysToolItem("devpulse_battery", "Battery Telemetry", "Health, voltage, temperature & charge state", "Hardware & Telemetry", Icons.Filled.BatteryChargingFull),
+    SysToolItem("devpulse_cpu", "CPU Monitor", "Cores, frequencies & live load", "Hardware & Telemetry", Icons.Filled.Speed),
+    SysToolItem("devpulse_memory", "Memory & Storage", "RAM & internal storage breakdown", "Hardware & Telemetry", Icons.Filled.Memory),
+    SysToolItem("devpulse_display", "Display Specs", "Resolution, DPI, refresh rate & HDR", "Hardware & Telemetry", Icons.Filled.PhoneAndroid),
+    SysToolItem("devpulse_thermal", "Thermal Monitor", "Thermal zones & throttling status", "Hardware & Telemetry", Icons.Filled.Thermostat),
+    SysToolItem("devpulse_sensors", "Sensors Diagnostic", "Live hardware sensor inventory", "Hardware & Telemetry", Icons.Filled.Sensors),
+    SysToolItem("devpulse_camera", "Camera Specs", "Camera2 sensors, focal lengths & hardware level", "Hardware & Telemetry", Icons.Filled.CameraAlt),
+    SysToolItem("devpulse_floating_monitors", "Floating Monitors", "Overlay monitor configuration", "Hardware & Telemetry", Icons.Filled.Storage),
+
+    // Network & Connectivity
+    SysToolItem("devpulse_wifi", "Wi-Fi Analyzer", "RSSI signal, channel, link speed, 5/6 GHz & IP", "Network & Connectivity", Icons.Filled.Wifi),
+    SysToolItem("devpulse_network", "Network Telemetry", "Active transport, interfaces & bandwidth", "Network & Connectivity", Icons.Filled.NetworkCheck),
+    SysToolItem("devpulse_data_usage", "Data Usage Monitor", "Boot RX/TX counters for mobile & Wi-Fi", "Network & Connectivity", Icons.Filled.DataUsage),
+
+    // Hardware Tests & Security
+    SysToolItem("devpulse_interactive_tests", "Interactive Hardware Tests", "Auto check, Dead Pixel, Multi-Touch, Tone, Torch & Sensors", "Tests & Security", Icons.Filled.Build),
+    SysToolItem("devpulse_tests", "Quick Actuator Tests", "Fast vibration & beep checks", "Tests & Security", Icons.Filled.Build),
+    SysToolItem("devpulse_permissions", "Permissions Auditor", "Audit runtime, special & zero-internet policy status", "Tests & Security", Icons.Filled.Security),
+    SysToolItem("devpulse_root", "Root Checker", "SU binary & build tags inspection", "Tests & Security", Icons.Filled.Security),
+    SysToolItem("devpulse_integrity", "Play Integrity", "Local device integrity checks", "Tests & Security", Icons.Filled.VerifiedUser),
+
+    // Quick Tiles & Widgets
+    SysToolItem("quick_tiles_manager", "Quick Settings Tiles", "Add Flashlight, Battery, CPU, RAM & Wi-Fi tiles", "Quick Tiles & Widgets", Icons.Filled.DashboardCustomize),
+    SysToolItem("widgets_manager", "Home Screen Widgets", "Pin Battery, Dashboard, Storage & Launch widgets", "Quick Tiles & Widgets", Icons.Filled.Widgets),
+    SysToolItem("toolkit_quick_tiles", "Toolkit Tiles", "Legacy quick settings shortcuts", "Quick Tiles & Widgets", Icons.Filled.DashboardCustomize),
 
     // App & Package Inspectors
     SysToolItem("appmanager_inspector", "App Manager", "Deep APK manifest, permissions & signing cert inspector", "App Inspectors", Icons.Filled.SecurityUpdateGood),
     SysToolItem("inure_manager", "Inure Manager", "Components, services & package explorer", "App Inspectors", Icons.Filled.PermDeviceInformation),
+    SysToolItem("devpulse_app_analyzer", "App Analyzer", "Installed package permissions & SDK summary", "App Inspectors", Icons.Filled.Apps),
+    SysToolItem("devpulse_screen_time", "Screen Time Stats", "UsageStats app activity breakdown", "App Inspectors", Icons.Filled.Timer),
 
-    // System Status & Telemetry
-    SysToolItem("status", "System Status", "Heap allocation & processor health", "System Status", Icons.Filled.MonitorHeart),
-    SysToolItem("telemetry", "Live Telemetry", "Offline-first operational diagnostics", "System Status", Icons.Filled.Speed),
-    SysToolItem("lineage", "Data Lineage", "Local input/output data pipeline map", "System Status", Icons.Filled.Storage),
-
-    // Quick Utilities & Tiles
-    SysToolItem("toolkit_quick_tiles", "Toolkit Tiles", "Quick Settings tiles & toggle shortcuts", "System Utilities", Icons.Filled.DashboardCustomize),
+    // System Status & Utilities
+    SysToolItem("status", "System Status", "Heap allocation & processor health", "System Utilities", Icons.Filled.MonitorHeart),
+    SysToolItem("telemetry", "Live Telemetry", "Offline-first operational diagnostics", "System Utilities", Icons.Filled.Speed),
+    SysToolItem("lineage", "Data Lineage", "Local input/output data pipeline map", "System Utilities", Icons.Filled.Storage),
     SysToolItem("essentials_tools", "Essentials Tools", "System utility actions & quick intents", "System Utilities", Icons.Filled.Tune),
-    SysToolItem("gsl_manager", "GSL Shortcuts", "Shortcut launcher & action manager", "System Utilities", Icons.Filled.Shortcut),
+    SysToolItem("gsl_manager", "GSL Shortcuts", "Shortcut launcher & action manager", "System Utilities", Icons.AutoMirrored.Filled.Shortcut),
 )
 
 class MainActivity : ComponentActivity() {
+    private var pendingToolId by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingToolId = intent?.getStringExtra("open_tool_id")
         setContent {
             MaterialTheme {
-                SystemToolsRoot()
+                SystemToolsRoot(
+                    launchToolId = pendingToolId,
+                    onConsumeLaunchTool = { pendingToolId = null }
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingToolId = intent.getStringExtra("open_tool_id")
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SystemToolsRoot() {
+private fun SystemToolsRoot(
+    launchToolId: String? = null,
+    onConsumeLaunchTool: () -> Unit = {}
+) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("sys_tools_prefs", Context.MODE_PRIVATE) }
     var selectedTab by remember { mutableIntStateOf(1) }
     var activeToolId by remember { mutableStateOf<String?>(null) }
     var favoriteIds by remember {
-        mutableStateOf(prefs.getStringSet("favorites", setOf("devpulse_main", "appmanager_inspector", "status"))?.toSet() ?: emptySet())
+        mutableStateOf(
+            prefs.getStringSet(
+                "favorites",
+                setOf("devpulse_dashboard", "devpulse_interactive_tests", "quick_tiles_manager", "widgets_manager", "appmanager_inspector")
+            )?.toSet() ?: emptySet()
+        )
+    }
+
+    LaunchedEffect(launchToolId) {
+        if (!launchToolId.isNullOrBlank()) {
+            activeToolId = launchToolId
+            onConsumeLaunchTool()
+        }
     }
 
     fun toggleFavorite(id: String) {
@@ -261,7 +324,15 @@ private fun RenderSystemTool(
     onOpenTool: (String) -> Unit
 ) {
     when (toolId) {
+        "devpulse_dashboard" -> DevPulseDashboardScreen(onOpenTool = onOpenTool)
         "devpulse_main" -> DevPulseMainScreen(onOpenTool = onOpenTool)
+        "devpulse_device" -> DevPulseDeviceScreen()
+        "devpulse_system" -> DevPulseSystemScreen()
+        "devpulse_wifi" -> DevPulseWifiAnalyzerScreen()
+        "devpulse_data_usage" -> DevPulseDataUsageScreen()
+        "devpulse_permissions" -> DevPulsePermissionsScreen()
+        "devpulse_export" -> DevPulseExportScreen()
+        "devpulse_interactive_tests" -> DevPulseInteractiveTestsScreen()
         "devpulse_battery" -> DevPulseBatteryScreen()
         "devpulse_cpu" -> DevPulseCpuScreen()
         "devpulse_memory" -> DevPulseMemoryScreen()
@@ -276,15 +347,17 @@ private fun RenderSystemTool(
         "devpulse_app_analyzer" -> DevPulseAppAnalyzerScreen()
         "devpulse_screen_time" -> DevPulseScreenTimeScreen()
         "devpulse_floating_monitors" -> DevPulseFloatingMonitorScreen()
+        "quick_tiles_manager" -> QuickTilesManagementScreen()
+        "widgets_manager" -> WidgetsManagementScreen()
+        "toolkit_quick_tiles" -> ToolkitQuickTilesScreen()
         "appmanager_inspector" -> AppManagerInspectorScreen()
         "inure_manager" -> InureManagerScreen()
-        "toolkit_quick_tiles" -> ToolkitQuickTilesScreen()
         "essentials_tools" -> EssentialsToolsScreen()
         "gsl_manager" -> GslManagerScreen()
         "status" -> SystemToolsScreen("status")
         "telemetry" -> SystemToolsScreen("telemetry")
         "lineage" -> SystemToolsScreen("lineage")
-        else -> SystemToolsScreen("status")
+        else -> DevPulseDashboardScreen(onOpenTool = onOpenTool)
     }
 }
 
@@ -329,15 +402,34 @@ private fun ToolsTab(
     onOpenTool: (String) -> Unit,
     onToggleFavorite: (String) -> Unit
 ) {
-    val grouped = remember(tools) { tools.groupBy { it.category } }
+    var query by remember { mutableStateOf("") }
+    val filtered = remember(tools, query) {
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) tools
+        else tools.filter {
+            it.title.lowercase().contains(q) ||
+                it.subtitle.lowercase().contains(q) ||
+                it.category.lowercase().contains(q)
+        }
+    }
+    val grouped = remember(filtered) { filtered.groupBy { it.category } }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            placeholder = { Text("Search ${tools.size} system tools…") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp)
+        )
         grouped.forEach { (category, items) ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -452,6 +544,7 @@ private fun SettingsTab() {
                 Text("• Zero INTERNET permission (strictly offline)", style = MaterialTheme.typography.bodyMedium)
                 Text("• No Accessibility Service, Shizuku, or root required", style = MaterialTheme.typography.bodyMedium)
                 Text("• Separate APK from Sark Tools (sark.tools.sys)", style = MaterialTheme.typography.bodyMedium)
+                Text("• ${ALL_SYS_TOOLS.size} integrated system & diagnostic tools", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

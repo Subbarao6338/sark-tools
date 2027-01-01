@@ -502,12 +502,12 @@ fun DevPulseScreenTimeScreen() {
 private fun vibrateShort(context: Context) {
     runCatching {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vm.defaultVibrator.vibrate(VibrationEffect.createOneShot(180, VibrationEffect.DEFAULT_AMPLITUDE))
+            val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+            vm?.defaultVibrator?.vibrate(VibrationEffect.createOneShot(180, VibrationEffect.DEFAULT_AMPLITUDE))
         } else {
             @Suppress("DEPRECATION")
-            val v = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            v.vibrate(VibrationEffect.createOneShot(180, VibrationEffect.DEFAULT_AMPLITUDE))
+            val v = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            v?.vibrate(VibrationEffect.createOneShot(180, VibrationEffect.DEFAULT_AMPLITUDE))
         }
     }
 }
@@ -516,5 +516,8 @@ private fun playTestBeep() {
     runCatching {
         val tg = ToneGenerator(AudioManager.STREAM_MUSIC, 65)
         tg.startTone(ToneGenerator.TONE_PROP_BEEP2, 250)
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            runCatching { tg.release() }
+        }, 350L)
     }
 }
